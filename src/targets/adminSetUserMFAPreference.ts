@@ -4,6 +4,7 @@ import type {
 } from "@aws-sdk/client-cognito-identity-provider";
 import { UserNotFoundError } from "../errors";
 import type { Services } from "../services";
+import { withMfaPreference } from "./mfaPreference";
 import type { Target } from "./Target";
 
 export type AdminSetUserMFAPreferenceTarget = Target<
@@ -25,27 +26,12 @@ export const AdminSetUserMFAPreference =
       throw new UserNotFoundError();
     }
 
-    const mfaSettingList: string[] = [];
-    let preferredMfaSetting: string | undefined;
-
-    if (req.SMSMfaSettings?.Enabled) {
-      mfaSettingList.push("SMS_MFA");
-      if (req.SMSMfaSettings.PreferredMfa) {
-        preferredMfaSetting = "SMS_MFA";
-      }
-    }
-
-    if (req.SoftwareTokenMfaSettings?.Enabled) {
-      mfaSettingList.push("SOFTWARE_TOKEN_MFA");
-      if (req.SoftwareTokenMfaSettings.PreferredMfa) {
-        preferredMfaSetting = "SOFTWARE_TOKEN_MFA";
-      }
-    }
-
     await userPool.saveUser(ctx, {
-      ...user,
-      UserMFASettingList: mfaSettingList,
-      PreferredMfaSetting: preferredMfaSetting,
+      ...withMfaPreference(
+        user,
+        req.SMSMfaSettings,
+        req.SoftwareTokenMfaSettings,
+      ),
       UserLastModifiedDate: clock.get(),
     });
 
