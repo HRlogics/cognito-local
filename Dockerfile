@@ -1,4 +1,4 @@
-ARG NODE_VERSION=24.21
+ARG NODE_VERSION=26.13
 # The bundle is plain JS, so build on the runner's native platform, no emulation
 FROM --platform=$BUILDPLATFORM node:${NODE_VERSION}-alpine AS builder
 WORKDIR /app
@@ -9,7 +9,7 @@ RUN npm ci --ignore-scripts
 ADD src src
 ADD tsconfig.json tsconfig.build.json ./
 
-RUN npx esbuild src/bin/start.ts --outdir=lib --platform=node --target=node24.21 --bundle
+RUN npx esbuild src/bin/start.ts --outdir=lib --platform=node --target=node26.13 --bundle
 # runtime stage has no RUN, so create the writable data dir here
 RUN mkdir -p /out/.cognito
 
