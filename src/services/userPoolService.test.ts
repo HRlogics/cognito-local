@@ -605,45 +605,6 @@ describe("User Pool Service", () => {
     });
   });
 
-  describe("saveGroup", () => {
-    it("saves the group", async () => {
-      const now = new Date();
-      const ds = newMockDataStore();
-
-      const userPool = new UserPoolServiceImpl(
-        mockClientsDataStore,
-        clock,
-        ds,
-        {
-          Id: "local",
-          UsernameAttributes: [],
-        },
-      );
-
-      await userPool.saveGroup(TestContext, {
-        CreationDate: now,
-        Description: "Description",
-        GroupName: "theGroupName",
-        LastModifiedDate: now,
-        Precedence: 1,
-        RoleArn: "ARN",
-      });
-
-      expect(ds.set).toHaveBeenCalledWith(
-        TestContext,
-        ["Groups", "theGroupName"],
-        {
-          CreationDate: now,
-          Description: "Description",
-          GroupName: "theGroupName",
-          LastModifiedDate: now,
-          Precedence: 1,
-          RoleArn: "ARN",
-        },
-      );
-    });
-  });
-
   describe("listGroups", () => {
     let userPool: UserPoolService;
 

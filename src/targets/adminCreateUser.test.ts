@@ -136,7 +136,7 @@ describe("AdminCreateUser target", () => {
     });
   });
 
-  it("saves a new user with a provided temporary password when the user pool has no username attributes", async () => {
+  it("saves a new user with a provided temporary password when the user pool has email as a username attribute", async () => {
     mockUserPoolService.options.UsernameAttributes = ["email"];
 
     await adminCreateUser(TestContext, {
