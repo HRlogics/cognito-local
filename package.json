@@ -13,7 +13,7 @@
     "lint": "biome check --write",
     "start": "COGNITO_LOCAL_DEVMODE=1 tsx src/bin/start.ts",
     "start:debug": "COGNITO_LOCAL_DEVMODE=1 DEBUG=1 tsx --inspect-brk src/bin/start.ts",
-    "start:watch": "nodemon",
+    "start:watch": "COGNITO_LOCAL_DEVMODE=1 tsx watch --clear-screen=false src/bin/start.ts",
     "test": "vitest",
     "type-check": "tsc --noEmit",
     "prepare": "[ ! -e .git ] || git config core.hooksPath .githooks"
@@ -36,7 +36,6 @@
     "doctoc": "^2.5.0",
     "esbuild": "^0.28.2",
     "nano-staged": "^1.0.2",
-    "nodemon": "^3.1.14",
     "supertest": "^7.3.2",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
@@ -58,18 +57,6 @@
     "pino-pretty": "^13.2.0",
     "short-uuid": "^6.0.3",
     "stormdb": "^0.6.0"
-  },
-  "nodemonConfig": {
-    "ignore": [
-      "**/*.test.ts",
-      ".git",
-      "node_modules"
-    ],
-    "watch": [
-      "src"
-    ],
-    "ext": "ts",
-    "exec": "npm start"
   },
   "engines": {
     "node": ">=26.13"
