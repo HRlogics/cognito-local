@@ -219,6 +219,8 @@ mkdir -p .cognito && echo '{}' > .cognito/config.json
 | `UserPoolDefaults.UsernameAttributes` | string[] | `["email"]` | Default username attributes |
 | `KMSConfig.endpoint` | string | -- | Local KMS endpoint |
 
+`LambdaClient` and `KMSConfig` go straight to the AWS SDK for JavaScript v3 `Lambda` and `KMS` client constructors, so any v3 client option works there. v2 options such as `maxRetries` or `httpOptions` are ignored: use `maxAttempts` and `requestHandler`.
+
 ### Lambda Triggers
 
 Configure triggers by mapping trigger names to Lambda function names:
