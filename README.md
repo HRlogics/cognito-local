@@ -2,7 +2,7 @@
 
 **122 SDK targets + 7 OAuth2/OIDC endpoints: the AWS Cognito User Pool API apart from the operations under [Not implemented](#not-implemented)**
 
-`Build: passing` | `Tests: 886 passing` | `License: MIT` | `Node >= 26.13`
+`Build: passing` | `Tests: 895 passing` | `License: MIT` | `Node >= 26.13`
 
 A local Amazon Cognito User Pool emulator for development and testing. Drop-in replacement for the real service -- point your SDK at `http://localhost:9229` and go.
 
@@ -243,6 +243,8 @@ Configure triggers by mapping trigger names to Lambda function names:
 ```
 
 Supported triggers: PreSignUp, PostConfirmation, PostAuthentication, PreAuthentication, PreTokenGeneration, CustomMessage, CustomEmailSender, UserMigration, DefineAuthChallenge, CreateAuthChallenge, VerifyAuthChallengeResponse.
+
+PreTokenGeneration accepts a V1 response (`claimsOverrideDetails`, id token only) and a V2 response (`claimsAndScopeOverrideDetails`, which can also change access token claims). The event is always sent in the V1 shape, and `scopesToAdd` / `scopesToSuppress` are not applied.
 
 ### Environment Variables
 
