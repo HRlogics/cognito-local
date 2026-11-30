@@ -1,3 +1,5 @@
+import type { InvokeCommandInput } from "@aws-sdk/client-lambda";
+import { version as awsSdkVersion } from "@aws-sdk/client-lambda/package.json";
 import type {
   CreateAuthChallengeTriggerEvent,
   CustomEmailSenderTriggerEvent,
@@ -11,9 +13,6 @@ import type {
   UserMigrationTriggerEvent,
   VerifyAuthChallengeResponseTriggerEvent,
 } from "aws-lambda";
-import type { Lambda as LambdaClient } from "aws-sdk";
-import type { InvocationResponse } from "aws-sdk/clients/lambda";
-import { version as awsSdkVersion } from "aws-sdk/package.json";
 import {
   InvalidLambdaResponseError,
   UnexpectedLambdaExceptionError,
@@ -253,11 +252,22 @@ export interface Lambda {
   ): Promise<CustomEmailSenderTriggerResponse>;
 }
 
+interface InvokeResult {
+  StatusCode?: number;
+  FunctionError?: string;
+  Payload?: Uint8Array;
+}
+
+/** The one Lambda client call the service makes. The SDK's Lambda client satisfies it. */
+export interface LambdaInvoker {
+  invoke(input: InvokeCommandInput): Promise<InvokeResult>;
+}
+
 export class LambdaService implements Lambda {
   private readonly config: FunctionConfig;
-  private readonly lambdaClient: LambdaClient;
+  private readonly lambdaClient: LambdaInvoker;
 
-  public constructor(config: FunctionConfig, lambdaClient: LambdaClient) {
+  public constructor(config: FunctionConfig, lambdaClient: LambdaInvoker) {
     this.config = config;
     this.lambdaClient = lambdaClient;
   }
@@ -295,15 +305,13 @@ export class LambdaService implements Lambda {
       },
       `Invoking "${functionName}" with event`,
     );
-    let result: InvocationResponse;
+    let result: InvokeResult;
     try {
-      result = await this.lambdaClient
-        .invoke({
-          FunctionName: functionName,
-          InvocationType: "RequestResponse",
-          Payload: JSON.stringify(lambdaEvent),
-        })
-        .promise();
+      result = await this.lambdaClient.invoke({
+        FunctionName: functionName,
+        InvocationType: "RequestResponse",
+        Payload: JSON.stringify(lambdaEvent),
+      });
     } catch (ex) {
       ctx.logger.error(ex);
       throw new UnexpectedLambdaExceptionError();
@@ -312,11 +320,10 @@ export class LambdaService implements Lambda {
     ctx.logger.debug(
       `Lambda completed with StatusCode=${result.StatusCode} and FunctionError=${result.FunctionError}`,
     );
+    const payload = Buffer.from(result.Payload ?? []).toString();
     if (!result.FunctionError) {
       try {
-        const parsedPayload = JSON.parse(result.Payload as string);
-
-        return parsedPayload.response;
+        return JSON.parse(payload).response;
       } catch (err) {
         ctx.logger.error(err);
         throw new InvalidLambdaResponseError();
@@ -324,8 +331,8 @@ export class LambdaService implements Lambda {
     } else {
       ctx.logger.error({ result }, result.FunctionError);
 
-      if (result.FunctionError === "Unhandled" && result.Payload) {
-        const parsedPayload = JSON.parse(result.Payload as string);
+      if (result.FunctionError === "Unhandled" && payload) {
+        const parsedPayload = JSON.parse(payload);
 
         if (parsedPayload.errorMessage) {
           throw new UserLambdaValidationError(

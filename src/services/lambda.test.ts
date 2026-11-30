@@ -1,5 +1,4 @@
-import type * as AWS from "aws-sdk";
-import { version } from "aws-sdk/package.json";
+import { version } from "@aws-sdk/client-lambda/package.json";
 import {
   beforeEach,
   describe,
@@ -13,15 +12,13 @@ import {
   InvalidLambdaResponseError,
   UserLambdaValidationError,
 } from "../errors";
-import { LambdaService } from "./lambda";
+import { type LambdaInvoker, LambdaService } from "./lambda";
 
 describe("Lambda function invoker", () => {
-  let mockLambdaClient: MockedObject<AWS.Lambda>;
+  let mockLambdaClient: MockedObject<LambdaInvoker>;
 
   beforeEach(() => {
-    mockLambdaClient = {
-      invoke: vi.fn(),
-    } as any;
+    mockLambdaClient = { invoke: vi.fn() };
   });
 
   describe("enabled", () => {
@@ -62,14 +59,11 @@ describe("Lambda function invoker", () => {
     });
 
     describe("when lambda is successful", () => {
-      it("returns string payload as json", async () => {
-        const response = Promise.resolve({
+      it("returns the payload as json", async () => {
+        mockLambdaClient.invoke.mockResolvedValue({
           StatusCode: 200,
-          Payload: '{ "response": { "ok": "value" } }',
+          Payload: Buffer.from('{ "response": { "ok": "value" } }'),
         });
-        mockLambdaClient.invoke.mockReturnValue({
-          promise: () => response,
-        } as any);
         const lambda = new LambdaService(
           {
             UserMigration: "MyLambdaName",
@@ -92,13 +86,10 @@ describe("Lambda function invoker", () => {
       });
 
       it("throws if an invalid payload is returned", async () => {
-        const response = Promise.resolve({
+        mockLambdaClient.invoke.mockResolvedValue({
           StatusCode: 200,
-          Payload: '{ "respo...',
+          Payload: Buffer.from('{ "respo...'),
         });
-        mockLambdaClient.invoke.mockReturnValue({
-          promise: () => response,
-        } as any);
         const lambda = new LambdaService(
           {
             UserMigration: "MyLambdaName",
@@ -121,13 +112,10 @@ describe("Lambda function invoker", () => {
       });
 
       it("throws if the function returns an error", async () => {
-        const response = Promise.resolve({
+        mockLambdaClient.invoke.mockResolvedValue({
           StatusCode: 500,
           FunctionError: "Something bad happened",
         });
-        mockLambdaClient.invoke.mockReturnValue({
-          promise: () => response,
-        } as any);
         const lambda = new LambdaService(
           {
             UserMigration: "MyLambdaName",
@@ -153,14 +141,11 @@ describe("Lambda function invoker", () => {
 
       it("throws if the function returns an Unhandled error with a 200 status code and a errorMessage payload", async () => {
         // this seems to happen whenever userland code throws an error which isn't handled
-        const response = Promise.resolve({
+        mockLambdaClient.invoke.mockResolvedValue({
           StatusCode: 200,
           FunctionError: "Unhandled",
-          Payload: '{"errorMessage":"Something bad in Userland"}',
+          Payload: Buffer.from('{"errorMessage":"Something bad in Userland"}'),
         });
-        mockLambdaClient.invoke.mockReturnValue({
-          promise: () => response,
-        } as any);
         const lambda = new LambdaService(
           {
             UserMigration: "MyLambdaName",
@@ -185,35 +170,6 @@ describe("Lambda function invoker", () => {
           ),
         );
       });
-
-      it("returns Buffer payload as json", async () => {
-        const response = Promise.resolve({
-          StatusCode: 200,
-          Payload: Buffer.from('{ "response": "value" }'),
-        });
-        mockLambdaClient.invoke.mockReturnValue({
-          promise: () => response,
-        } as any);
-        const lambda = new LambdaService(
-          {
-            UserMigration: "MyLambdaName",
-          },
-          mockLambdaClient,
-        );
-
-        const result = await lambda.invoke(TestContext, "UserMigration", {
-          clientId: "clientId",
-          clientMetadata: undefined,
-          password: "password",
-          triggerSource: "UserMigration_Authentication",
-          userAttributes: {},
-          username: "username",
-          userPoolId: "userPoolId",
-          validationData: undefined,
-        });
-
-        expect(result).toEqual("value");
-      });
     });
 
     describe.each([
@@ -222,13 +178,10 @@ describe("Lambda function invoker", () => {
       "PreSignUp_SignUp",
     ] as const)("%s", (source) => {
       it("invokes the lambda", async () => {
-        const response = Promise.resolve({
+        mockLambdaClient.invoke.mockResolvedValue({
           StatusCode: 200,
-          Payload: '{ "some": "json" }',
+          Payload: Buffer.from('{ "some": "json" }'),
         });
-        mockLambdaClient.invoke.mockReturnValue({
-          promise: () => response,
-        } as any);
         const lambda = new LambdaService(
           {
             PreSignUp: "MyLambdaName",
@@ -281,13 +234,10 @@ describe("Lambda function invoker", () => {
 
     describe("UserMigration_Authentication", () => {
       it("invokes the lambda", async () => {
-        const response = Promise.resolve({
+        mockLambdaClient.invoke.mockResolvedValue({
           StatusCode: 200,
-          Payload: '{ "some": "json" }',
+          Payload: Buffer.from('{ "some": "json" }'),
         });
-        mockLambdaClient.invoke.mockReturnValue({
-          promise: () => response,
-        } as any);
         const lambda = new LambdaService(
           {
             UserMigration: "MyLambdaName",
@@ -343,13 +293,10 @@ describe("Lambda function invoker", () => {
       ${"PostAuthentication"} | ${"PostAuthentication_Authentication"}
     `("$source", ({ trigger, source }) => {
       it("invokes the lambda", async () => {
-        const response = Promise.resolve({
+        mockLambdaClient.invoke.mockResolvedValue({
           StatusCode: 200,
-          Payload: '{ "some": "json" }',
+          Payload: Buffer.from('{ "some": "json" }'),
         });
-        mockLambdaClient.invoke.mockReturnValue({
-          promise: () => response,
-        } as any);
         const lambda = new LambdaService(
           {
             [trigger]: "MyLambdaName",
@@ -401,13 +348,10 @@ describe("Lambda function invoker", () => {
       ${"PostConfirmation"} | ${"PostConfirmation_ConfirmForgotPassword"}
     `("$source", ({ trigger, source }) => {
       it("invokes the lambda", async () => {
-        const response = Promise.resolve({
+        mockLambdaClient.invoke.mockResolvedValue({
           StatusCode: 200,
-          Payload: '{ "some": "json" }',
+          Payload: Buffer.from('{ "some": "json" }'),
         });
-        mockLambdaClient.invoke.mockReturnValue({
-          promise: () => response,
-        } as any);
         const lambda = new LambdaService(
           {
             [trigger]: "MyLambdaName",
@@ -461,13 +405,10 @@ describe("Lambda function invoker", () => {
       ${"TokenGeneration"} | ${"TokenGeneration_RefreshTokens"}
     `("$source", ({ trigger, source }) => {
       it("invokes the lambda", async () => {
-        const response = Promise.resolve({
+        mockLambdaClient.invoke.mockResolvedValue({
           StatusCode: 200,
-          Payload: '{ "some": "json" }',
+          Payload: Buffer.from('{ "some": "json" }'),
         });
-        mockLambdaClient.invoke.mockReturnValue({
-          promise: () => response,
-        } as any);
         const lambda = new LambdaService(
           {
             [trigger]: "MyLambdaName",
@@ -531,13 +472,10 @@ describe("Lambda function invoker", () => {
       "CustomMessage_Authentication",
     ] as const)("%s", (source) => {
       it("invokes the lambda function with the code parameter", async () => {
-        const response = Promise.resolve({
+        mockLambdaClient.invoke.mockResolvedValue({
           StatusCode: 200,
-          Payload: '{ "some": "json" }',
+          Payload: Buffer.from('{ "some": "json" }'),
         });
-        mockLambdaClient.invoke.mockReturnValue({
-          promise: () => response,
-        } as any);
         const lambda = new LambdaService(
           {
             CustomMessage: "MyLambdaName",
@@ -596,14 +534,10 @@ describe("Lambda function invoker", () => {
       "CustomEmailSender_AdminCreateUser",
     ] as const)("%s", (source) => {
       it("invokes the lambda function with the code parameter", async () => {
-        const response = Promise.resolve({
+        mockLambdaClient.invoke.mockResolvedValue({
           StatusCode: 200,
-          Payload: '{ "some": "json" }',
+          Payload: Buffer.from('{ "some": "json" }'),
         });
-
-        mockLambdaClient.invoke.mockReturnValue({
-          promise: () => response,
-        } as any);
 
         const lambda = new LambdaService(
           {

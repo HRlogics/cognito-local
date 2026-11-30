@@ -3,7 +3,7 @@ import {
   CommitmentPolicy,
   KmsKeyringNode,
 } from "@aws-crypto/client-node";
-import { KMS } from "aws-sdk";
+import { KMS, type KMSClientConfig } from "@aws-sdk/client-kms";
 import type { Context } from "./context";
 
 export interface KMSConfig {
@@ -15,7 +15,7 @@ const { encrypt } = buildClient(CommitmentPolicy.REQUIRE_ENCRYPT_ALLOW_DECRYPT);
 
 export class CryptoService {
   _keyringNode?: KmsKeyringNode;
-  config?: KMSConfig & AWS.KMS.ClientConfiguration;
+  config?: KMSConfig & KMSClientConfig;
 
   constructor(config?: KMSConfig) {
     this.config = config;
@@ -36,11 +36,14 @@ export class CryptoService {
 
     const generatorKeyId = KMSKeyAlias;
     const keyIds = [KMSKeyId];
+    // the keyring asks for a client on every KMS call; a v3 client owns its connection
+    // pool, so hand back one client instead of a new one each time
+    const kms = new KMS(clientConfig);
 
     this._keyringNode = new KmsKeyringNode({
       generatorKeyId,
       keyIds,
-      clientProvider: () => new KMS(clientConfig),
+      clientProvider: () => kms,
     });
 
     return this._keyringNode;
