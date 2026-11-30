@@ -2,7 +2,7 @@
 
 **122 SDK targets + 7 OAuth2/OIDC endpoints = 100% AWS Cognito User Pool API coverage**
 
-`Build: passing` | `Tests: 884 passing` | `License: MIT` | `Node >= 24.21`
+`Build: passing` | `Tests: 884 passing` | `License: MIT` | `Node >= 26.13`
 
 A local Amazon Cognito User Pool emulator for development and testing. Drop-in replacement for the real service -- point your SDK at `http://localhost:9229` and go.
 
@@ -303,7 +303,7 @@ User Pools are stored as JSON files in `.cognito/db/`. Clients are stored in `.c
 
 | Component | Version |
 |-----------|---------|
-| Node.js | 24.21+ |
+| Node.js | 26.13+ |
 | TypeScript | 7 |
 | Express | 5 |
 | Test runner | Vitest 5 |
