@@ -260,7 +260,7 @@ describe("User Pool Service", () => {
     const user = {
       Username: "User",
       Password: "hunter2",
-      UserStatus: "UNCONFIRMED",
+      UserStatus: "UNCONFIRMED" as const,
       Attributes: [
         { Name: "sub", Value: "uuid-1234" },
         { Name: "email", Value: "example@example.com" },

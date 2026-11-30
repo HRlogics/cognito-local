@@ -1,4 +1,4 @@
-import type { AttributeListType } from "aws-sdk/clients/cognitoidentityserviceprovider";
+import type { AttributeType } from "@aws-sdk/client-cognito-identity-provider";
 import type { Lambda } from "../lambda";
 import { attributesToRecord } from "../userPoolService";
 import type { Trigger } from "./trigger";
@@ -18,7 +18,7 @@ export type PostConfirmationTrigger = Trigger<
      * source: https://docs.aws.amazon.com/cognito/latest/developerguide/user-pool-lambda-post-confirmation.html#cognito-user-pools-lambda-trigger-syntax-post-confirmation
      */
     clientMetadata?: Record<string, string>;
-    userAttributes: AttributeListType;
+    userAttributes: AttributeType[];
     username: string;
     userPoolId: string;
   },

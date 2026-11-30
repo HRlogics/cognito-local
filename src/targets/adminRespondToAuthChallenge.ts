@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import type {
   AdminRespondToAuthChallengeRequest,
   AdminRespondToAuthChallengeResponse,
-} from "aws-sdk/clients/cognitoidentityserviceprovider";
+} from "@aws-sdk/client-cognito-identity-provider";
 import {
   CodeMismatchError,
   InvalidParameterError,

@@ -1,13 +1,13 @@
 import type {
-  LogConfigurationListType,
+  LogConfigurationType,
   LogDeliveryConfigurationType,
-} from "aws-sdk/clients/cognitoidentityserviceprovider";
+} from "@aws-sdk/client-cognito-identity-provider";
 import type { Services } from "../services";
 import type { Target } from "./Target";
 
 interface SetLogDeliveryConfigurationRequest {
   UserPoolId: string;
-  LogConfigurations?: LogConfigurationListType;
+  LogConfigurations?: LogConfigurationType[];
 }
 interface SetLogDeliveryConfigurationResponse {
   LogDeliveryConfiguration?: LogDeliveryConfigurationType;

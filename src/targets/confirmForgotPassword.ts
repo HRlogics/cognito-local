@@ -1,14 +1,18 @@
 import type {
   ConfirmForgotPasswordRequest,
   ConfirmForgotPasswordResponse,
-} from "aws-sdk/clients/cognitoidentityserviceprovider";
+} from "@aws-sdk/client-cognito-identity-provider";
 import {
   CodeMismatchError,
   INVALID_VERIFICATION_CODE,
   UserNotFoundError,
 } from "../errors";
 import type { Services } from "../services";
-import { attribute, attributesAppend } from "../services/userPoolService";
+import {
+  attribute,
+  attributesAppend,
+  type User,
+} from "../services/userPoolService";
 import type { Target } from "./Target";
 
 export type ConfirmForgotPasswordTarget = Target<
@@ -38,7 +42,7 @@ export const ConfirmForgotPassword =
       throw new CodeMismatchError(INVALID_VERIFICATION_CODE);
     }
 
-    const updatedUser = {
+    const updatedUser: User = {
       ...user,
       UserLastModifiedDate: clock.get(),
       UserStatus: "CONFIRMED",

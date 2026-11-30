@@ -24,7 +24,7 @@ export const assertCanSignIn = (user: User): void => {
  * JSON.parses both requiredAttributes and userAttributes, so both must be present.
  */
 export const newPasswordChallenge = (user: User) => ({
-  ChallengeName: "NEW_PASSWORD_REQUIRED",
+  ChallengeName: "NEW_PASSWORD_REQUIRED" as const,
   ChallengeParameters: {
     USER_ID_FOR_SRP: user.Username,
     requiredAttributes: JSON.stringify([]),

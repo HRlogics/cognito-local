@@ -3,7 +3,7 @@ import type {
   DeliveryMediumType,
   RespondToAuthChallengeRequest,
   RespondToAuthChallengeResponse,
-} from "aws-sdk/clients/cognitoidentityserviceprovider";
+} from "@aws-sdk/client-cognito-identity-provider";
 import {
   CodeMismatchError,
   InvalidParameterError,
@@ -19,7 +19,7 @@ import {
   type User,
 } from "../services/userPoolService";
 import { assertCanSignIn, newPasswordChallenge } from "./challenges";
-import type { Target } from "./Target";
+import type { RequiredMembers, Target } from "./Target";
 
 export type RespondToAuthChallengeTarget = Target<
   RespondToAuthChallengeRequest,
@@ -33,7 +33,7 @@ type RespondToAuthChallengeService = Pick<
 
 const sendSmsMfaChallenge = async (
   ctx: Parameters<RespondToAuthChallengeTarget>[0],
-  req: RespondToAuthChallengeRequest,
+  req: RequiredMembers<RespondToAuthChallengeRequest>,
   user: User,
   userPoolId: string,
   services: RespondToAuthChallengeService,

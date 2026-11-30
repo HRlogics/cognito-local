@@ -1,20 +1,17 @@
 import type {
-  AttributeListType,
   AttributeType,
   DeviceType,
   IdentityProviderType,
   LogDeliveryConfigurationType,
-  MFAOptionListType,
+  MFAOptionType,
   ResourceServerType,
   RiskConfigurationType,
-  SchemaAttributesListType,
-  StringType,
+  SchemaAttributeType,
   UICustomizationType,
   UserImportJobType,
-  UserMFASettingListType,
   UserPoolType,
   UserStatusType,
-} from "aws-sdk/clients/cognitoidentityserviceprovider";
+} from "@aws-sdk/client-cognito-identity-provider";
 import jwt, { type JwtPayload } from "jsonwebtoken";
 import { InvalidParameterError } from "../errors";
 import type { AppClient } from "./appClient";
@@ -24,6 +21,9 @@ import type { DataStore } from "./dataStore/dataStore";
 import type { DataStoreFactory } from "./dataStore/factory";
 import { FilterConfig } from "./filter";
 
+/** AttributeType with its model-required Name. */
+export type Attribute = AttributeType & { Name: string };
+
 export interface MFAOption {
   DeliveryMedium: "SMS";
   AttributeName: "phone_number";
@@ -32,12 +32,12 @@ export interface MFAOption {
 export const attribute = (
   name: string,
   value: string | undefined,
-): AttributeType => ({ Name: name, Value: value });
+): Attribute => ({ Name: name, Value: value });
 
 export const attributesIncludeMatch = (
   attributeName: string,
   attributeValue: string,
-  attributes: AttributeListType | undefined,
+  attributes: AttributeType[] | undefined,
 ) =>
   !!(attributes ?? []).find(
     (x) => x.Name === attributeName && x.Value === attributeValue,
@@ -45,16 +45,16 @@ export const attributesIncludeMatch = (
 
 export const attributesInclude = (
   attributeName: string,
-  attributes: AttributeListType | undefined,
+  attributes: AttributeType[] | undefined,
 ) => !!(attributes ?? []).find((x) => x.Name === attributeName);
 
 export const attributeValue = (
   attributeName: string | undefined,
-  attributes: AttributeListType | undefined,
+  attributes: AttributeType[] | undefined,
 ) => (attributes ?? []).find((x) => x.Name === attributeName)?.Value;
 
 export const attributesToRecord = (
-  attributes: AttributeListType | undefined,
+  attributes: AttributeType[] | undefined,
 ): Record<string, string> =>
   (attributes ?? []).reduce(
     (acc, attr) => {
@@ -68,15 +68,15 @@ export const attributesToRecord = (
 
 export const attributesFromRecord = (
   attributes: Record<string, string>,
-): AttributeListType =>
+): Attribute[] =>
   Object.entries(attributes)
     .map(([Name, Value]) => ({ Name, Value }))
     .sort((a, b) => a.Name.localeCompare(b.Name));
 
 export const attributesAppend = (
-  attributes: AttributeListType | undefined,
-  ...toAppend: AttributeListType
-): AttributeListType => {
+  attributes: AttributeType[] | undefined,
+  ...toAppend: Attribute[]
+): Attribute[] => {
   const attributeSet = attributesToRecord(attributes);
 
   for (const attr of toAppend) {
@@ -91,10 +91,9 @@ export const attributesAppend = (
 };
 
 export const attributesRemove = (
-  attributes: AttributeListType | undefined,
+  attributes: Attribute[] | undefined,
   ...toRemove: readonly string[]
-): AttributeListType =>
-  attributes?.filter((x) => !toRemove.includes(x.Name)) ?? [];
+): Attribute[] => attributes?.filter((x) => !toRemove.includes(x.Name)) ?? [];
 
 // OIDC standard attributes Cognito copies into the id token (sub, email and the
 // *_verified flags are set separately). See
@@ -119,25 +118,25 @@ const idTokenStandardAttributeNames = new Set([
 ]);
 
 export const idTokenStandardAttributes = (
-  attributes: AttributeListType | undefined,
-): AttributeListType =>
+  attributes: Attribute[] | undefined,
+): Attribute[] =>
   (attributes ?? []).filter((attr) =>
     idTokenStandardAttributeNames.has(attr.Name),
   );
 
 export const customAttributes = (
-  attributes: AttributeListType | undefined,
-): AttributeListType =>
+  attributes: Attribute[] | undefined,
+): Attribute[] =>
   (attributes ?? []).filter((attr) => attr.Name.startsWith("custom:"));
 
 export interface User {
-  Attributes: AttributeListType;
+  Attributes: Attribute[];
   Enabled: boolean;
-  MFAOptions?: MFAOptionListType;
-  PreferredMfaSetting?: StringType;
+  MFAOptions?: MFAOptionType[];
+  PreferredMfaSetting?: string;
   UserCreateDate: Date;
   UserLastModifiedDate: Date;
-  UserMFASettingList?: UserMFASettingListType;
+  UserMFASettingList?: string[];
   Username: string;
   UserStatus: UserStatusType;
 
@@ -157,7 +156,7 @@ export interface User {
    * but have not yet been verified. This is used to track changes that require user verification
    * before they can be applied to the user.
    */
-  UnverifiedAttributeChanges?: AttributeListType;
+  UnverifiedAttributeChanges?: Attribute[];
 
   /**
    * SoftwareTokenMfaConfiguration stores the user's TOTP secret and verification
@@ -656,7 +655,7 @@ export class UserPoolServiceFactoryImpl implements UserPoolServiceFactory {
 const E164_PHONE_NUMBER = /^\+[1-9]\d{1,14}$/;
 
 export const validatePhoneNumberAttribute = (
-  requestAttributes: AttributeListType | undefined,
+  requestAttributes: AttributeType[] | undefined,
 ): void => {
   const phoneNumber = attributeValue("phone_number", requestAttributes);
   // a blank value deletes the attribute, so there is nothing to validate
@@ -671,7 +670,7 @@ export const validatePhoneNumberAttribute = (
 const EMAIL = /^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/;
 
 export const validateEmailAttribute = (
-  requestAttributes: AttributeListType | undefined,
+  requestAttributes: AttributeType[] | undefined,
 ): void => {
   const email = attributeValue("email", requestAttributes);
   if (email && !EMAIL.test(email)) {
@@ -680,9 +679,9 @@ export const validateEmailAttribute = (
 };
 
 export const validatePermittedAttributeChanges = (
-  requestAttributes: AttributeListType,
-  schemaAttributes: SchemaAttributesListType,
-): AttributeListType => {
+  requestAttributes: Attribute[],
+  schemaAttributes: SchemaAttributeType[],
+): Attribute[] => {
   for (const attr of requestAttributes) {
     const attrSchema = schemaAttributes.find((x) => x.Name === attr.Name);
     if (!attrSchema) {
@@ -719,8 +718,8 @@ export const validatePermittedAttributeChanges = (
 };
 
 export const defaultVerifiedAttributesIfModified = (
-  attributes: AttributeListType,
-): AttributeListType => {
+  attributes: Attribute[],
+): Attribute[] => {
   const attributesToSet = [...attributes];
   if (
     attributesInclude("email", attributes) &&
@@ -738,7 +737,7 @@ export const defaultVerifiedAttributesIfModified = (
 };
 
 export const hasUnverifiedContactAttributes = (
-  userAttributesToSet: AttributeListType | undefined,
+  userAttributesToSet: AttributeType[] | undefined,
 ): boolean =>
   attributeValue("email_verified", userAttributesToSet) === "false" ||
   attributeValue("phone_number_verified", userAttributesToSet) === "false";
@@ -755,13 +754,13 @@ export const hasUnverifiedContactAttributes = (
  */
 export const applyAttributeUpdate = (
   user: User,
-  changes: AttributeListType,
+  changes: Attribute[],
   attributesRequireVerificationBeforeUpdate: readonly string[] | undefined,
 ): {
-  Attributes: AttributeListType;
-  UnverifiedAttributeChanges: AttributeListType | undefined;
-  immediateAttributes: AttributeListType;
-  delayedAttributes: AttributeListType;
+  Attributes: Attribute[];
+  UnverifiedAttributeChanges: Attribute[] | undefined;
+  immediateAttributes: Attribute[];
+  delayedAttributes: Attribute[];
 } => {
   const requireVerification = (
     attributesRequireVerificationBeforeUpdate ?? []
@@ -803,11 +802,11 @@ export const applyAttributeUpdate = (
  * - Delayed attributes that require verification before they can be set
  */
 export const splitImmediateAndDelayedAttributes = (
-  userAttributesToSet: AttributeListType,
+  userAttributesToSet: Attribute[],
   attributesRequireVerificationBeforeUpdate: readonly string[] | undefined,
-): [AttributeListType, AttributeListType] => {
-  const immediateAttributes: AttributeListType = [];
-  const delayedAttributes: AttributeListType = [];
+): [Attribute[], Attribute[]] => {
+  const immediateAttributes: Attribute[] = [];
+  const delayedAttributes: Attribute[] = [];
 
   for (const attr of userAttributesToSet) {
     if (attributesRequireVerificationBeforeUpdate?.includes(attr.Name)) {

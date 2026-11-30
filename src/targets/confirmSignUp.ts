@@ -1,7 +1,7 @@
 import type {
   ConfirmSignUpRequest,
   ConfirmSignUpResponse,
-} from "aws-sdk/clients/cognitoidentityserviceprovider";
+} from "@aws-sdk/client-cognito-identity-provider";
 import {
   AliasExistsError,
   CodeMismatchError,
@@ -15,6 +15,7 @@ import {
   attribute,
   attributesAppend,
   attributeValue,
+  type User,
 } from "../services/userPoolService";
 import type { Target } from "./Target";
 
@@ -50,7 +51,7 @@ export const ConfirmSignUp =
       user,
     );
 
-    const updatedUser = {
+    const updatedUser: User = {
       ...user,
       Attributes: verifiedBy
         ? attributesAppend(

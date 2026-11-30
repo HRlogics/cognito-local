@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import type { AttributeListType } from "aws-sdk/clients/cognitoidentityserviceprovider";
+import type { AttributeType } from "@aws-sdk/client-cognito-identity-provider";
 import { NotAuthorizedError, ResourceNotFoundError } from "../../errors";
 import type { Clock } from "../clock";
 import type { CognitoService } from "../cognitoService";
@@ -17,7 +17,7 @@ export type UserMigrationTrigger = Trigger<
     clientId: string;
     username: string;
     password: string;
-    userAttributes: AttributeListType;
+    userAttributes: AttributeType[];
 
     /**
      * One or more key-value pairs that you can provide as custom input to the Lambda function that you specify for the

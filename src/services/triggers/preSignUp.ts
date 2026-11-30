@@ -1,4 +1,4 @@
-import type { AttributeListType } from "aws-sdk/clients/cognitoidentityserviceprovider";
+import type { AttributeType } from "@aws-sdk/client-cognito-identity-provider";
 import type { Lambda, PreSignUpTriggerResponse } from "../lambda";
 import { attributesToRecord } from "../userPoolService";
 import type { Trigger } from "./trigger";
@@ -10,7 +10,7 @@ export type PreSignUpTrigger = Trigger<
       | "PreSignUp_AdminCreateUser"
       | "PreSignUp_ExternalProvider"
       | "PreSignUp_SignUp";
-    userAttributes: AttributeListType;
+    userAttributes: AttributeType[];
     username: string;
     userPoolId: string;
 

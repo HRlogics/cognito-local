@@ -2,8 +2,8 @@ import { randomUUID } from "node:crypto";
 import type {
   AdminCreateUserRequest,
   AdminCreateUserResponse,
-  DeliveryMediumListType,
-} from "aws-sdk/clients/cognitoidentityserviceprovider";
+  DeliveryMediumType,
+} from "@aws-sdk/client-cognito-identity-provider";
 import { createTranslator } from "short-uuid";
 import { InvalidParameterError, UsernameExistsError } from "../errors";
 import type { Messages, Services, UserPoolService } from "../services";
@@ -35,7 +35,7 @@ type AdminCreateUserServices = Pick<
 >;
 
 const selectAppropriateDeliveryMethod = (
-  desiredDeliveryMediums: DeliveryMediumListType,
+  desiredDeliveryMediums: DeliveryMediumType[],
   user: User,
 ): DeliveryDetails | null => {
   if (desiredDeliveryMediums.includes("SMS")) {

@@ -1,4 +1,4 @@
-import type { LogDeliveryConfigurationType } from "aws-sdk/clients/cognitoidentityserviceprovider";
+import type { LogDeliveryConfigurationType } from "@aws-sdk/client-cognito-identity-provider";
 import type { Services } from "../services";
 import type { Target } from "./Target";
 

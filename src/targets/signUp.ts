@@ -3,7 +3,7 @@ import type {
   SignUpRequest,
   SignUpResponse,
   UserStatusType,
-} from "aws-sdk/clients/cognitoidentityserviceprovider";
+} from "@aws-sdk/client-cognito-identity-provider";
 import { InvalidParameterError, UsernameExistsError } from "../errors";
 import type { Messages, Services, UserPoolService } from "../services";
 import type { Context } from "../services/context";
@@ -210,7 +210,9 @@ export const SignUp =
       // AWS records contact attributes as unverified until something verifies them
       Attributes: defaultVerifiedAttributesIfModified(attributes),
       Enabled: true,
-      Password: req.Password,
+      // v3 makes Password optional for passwordless sign-up, which cognito-local
+      // does not implement; a missing one is stored as before
+      Password: req.Password as string,
       RefreshTokens: [],
       UserCreateDate: now,
       UserLastModifiedDate: now,
