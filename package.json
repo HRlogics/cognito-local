@@ -16,7 +16,7 @@
     "start:watch": "nodemon",
     "test": "vitest",
     "type-check": "tsc --noEmit",
-    "prepare": "[ -e .git ] && git config core.hooksPath .githooks || true"
+    "prepare": "[ ! -e .git ] || git config core.hooksPath .githooks"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.9",
