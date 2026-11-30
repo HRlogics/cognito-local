@@ -1,17 +1,10 @@
 import { randomUUID } from "node:crypto";
+import type {
+  CreateManagedLoginBrandingRequest,
+  CreateManagedLoginBrandingResponse,
+} from "@aws-sdk/client-cognito-identity-provider";
 import type { Services } from "../services";
-import type { ManagedLoginBranding } from "../services/userPoolService";
 import type { Target } from "./Target";
-
-interface CreateManagedLoginBrandingRequest {
-  UserPoolId: string;
-  ClientId?: string;
-  Settings?: unknown;
-  Assets?: unknown[];
-}
-interface CreateManagedLoginBrandingResponse {
-  ManagedLoginBranding?: ManagedLoginBranding;
-}
 
 export type CreateManagedLoginBrandingTarget = Target<
   CreateManagedLoginBrandingRequest,
@@ -31,6 +24,7 @@ export const CreateManagedLoginBranding =
       ManagedLoginBrandingId: randomUUID(),
       UserPoolId: req.UserPoolId,
       ClientId: req.ClientId,
+      UseCognitoProvidedValues: req.UseCognitoProvidedValues,
       Settings: req.Settings,
       Assets: req.Assets,
       CreationDate: now,

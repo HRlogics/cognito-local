@@ -1,17 +1,10 @@
-import { ResourceNotFoundError } from "../errors";
+import type {
+  UpdateManagedLoginBrandingRequest,
+  UpdateManagedLoginBrandingResponse,
+} from "@aws-sdk/client-cognito-identity-provider";
+import { InvalidParameterError, ResourceNotFoundError } from "../errors";
 import type { Services } from "../services";
-import type { ManagedLoginBranding } from "../services/userPoolService";
 import type { Target } from "./Target";
-
-interface UpdateManagedLoginBrandingRequest {
-  UserPoolId: string;
-  ManagedLoginBrandingId: string;
-  Settings?: unknown;
-  Assets?: unknown[];
-}
-interface UpdateManagedLoginBrandingResponse {
-  ManagedLoginBranding?: ManagedLoginBranding;
-}
 
 export type UpdateManagedLoginBrandingTarget = Target<
   UpdateManagedLoginBrandingRequest,
@@ -24,6 +17,12 @@ export const UpdateManagedLoginBranding =
     clock,
   }: Pick<Services, "cognito" | "clock">): UpdateManagedLoginBrandingTarget =>
   async (ctx, req) => {
+    // both are optional in the API model, but a style can't be found without them
+    if (!req.UserPoolId || !req.ManagedLoginBrandingId) {
+      throw new InvalidParameterError(
+        "UserPoolId and ManagedLoginBrandingId are required",
+      );
+    }
     const userPool = await cognito.getUserPool(ctx, req.UserPoolId);
     const items = userPool.options._managedLoginBranding ?? [];
     const idx = items.findIndex(
@@ -35,6 +34,8 @@ export const UpdateManagedLoginBranding =
 
     items[idx] = {
       ...items[idx],
+      UseCognitoProvidedValues:
+        req.UseCognitoProvidedValues ?? items[idx].UseCognitoProvidedValues,
       Settings: req.Settings ?? items[idx].Settings,
       Assets: req.Assets ?? items[idx].Assets,
       LastModifiedDate: clock.get(),

@@ -1,21 +1,8 @@
+import type {
+  GetTokensFromRefreshTokenRequest,
+  GetTokensFromRefreshTokenResponse,
+} from "@aws-sdk/client-cognito-identity-provider";
 import { NotAuthorizedError } from "../errors";
-
-// New API (2024/2025) — types not yet in aws-sdk
-interface GetTokensFromRefreshTokenRequest {
-  RefreshToken: string;
-  ClientId: string;
-  ClientSecret?: string;
-}
-
-interface GetTokensFromRefreshTokenResponse {
-  AuthenticationResult?: {
-    AccessToken?: string;
-    IdToken?: string;
-    ExpiresIn?: number;
-    TokenType?: string;
-  };
-}
-
 import type { Services } from "../services";
 import type { Target } from "./Target";
 

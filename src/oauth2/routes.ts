@@ -2,6 +2,7 @@ import type { Application, Request, Response } from "express";
 import * as jwt from "jsonwebtoken";
 import PublicKey from "../keys/cognitoLocal.public.json";
 import type { Services } from "../services";
+import { clientSecrets } from "../services/appClient";
 import type { Context } from "../services/context";
 import { attributeValue } from "../services/userPoolService";
 import type { AuthorizationCodeStore } from "./authorizationCodeStore";
@@ -459,9 +460,10 @@ export function attachOAuth2Routes(
     }
 
     // Confidential clients must authenticate before revoking tokens.
-    if (appClient.ClientSecret) {
+    const secrets = clientSecrets(appClient);
+    if (secrets.length) {
       const presented = extractClientSecret(req);
-      if (presented !== appClient.ClientSecret) {
+      if (!secrets.some((s) => s.ClientSecretValue === presented)) {
         return res.status(401).json({ error: "invalid_client" });
       }
     }

@@ -1,5 +1,6 @@
 import type {
   AnalyticsConfigurationType,
+  ClientSecretDescriptorType,
   ExplicitAuthFlowsType,
   OAuthFlowType,
   PreventUserExistenceErrorTypes,
@@ -92,7 +93,41 @@ export interface AppClient {
    * Indicates whether token revocation is enabled for the user pool client. When you create a new user pool client, token revocation is enabled by default. For more information about revoking tokens, see RevokeToken.
    */
   EnableTokenRevocation?: boolean;
+  /**
+   * Every active secret, after AddUserPoolClientSecret first runs. Until then the only secret is
+   * ClientSecret. Write it through withClientSecrets, which keeps ClientSecret in step.
+   */
+  _clientSecrets?: Required<ClientSecretDescriptorType>[];
 }
+
+/** The app client's active secrets: up to two, so a secret can be rotated. */
+export const clientSecrets = (
+  appClient: AppClient,
+): Required<ClientSecretDescriptorType>[] =>
+  appClient._clientSecrets ??
+  (appClient.ClientSecret
+    ? [
+        {
+          ClientSecretId: clientSecretId(appClient, appClient.CreationDate),
+          ClientSecretValue: appClient.ClientSecret,
+          ClientSecretCreateDate: appClient.CreationDate,
+        },
+      ]
+    : []);
+
+/** Sets the app client's active secrets. ClientSecret is always the first of them. */
+export const withClientSecrets = (
+  appClient: AppClient,
+  secrets: Required<ClientSecretDescriptorType>[],
+): AppClient => ({
+  ...appClient,
+  ClientSecret: secrets[0]?.ClientSecretValue,
+  _clientSecrets: secrets,
+});
+
+/** AWS formats a secret id as <client-id>--<epoch-create-time>. */
+export const clientSecretId = (appClient: AppClient, created: Date) =>
+  `${appClient.ClientId}--${created.getTime()}`;
 
 const generator = createTranslator("0123456789abcdefghijklmnopqrstuvwxyz");
 

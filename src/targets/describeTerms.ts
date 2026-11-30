@@ -1,15 +1,10 @@
+import type {
+  DescribeTermsRequest,
+  DescribeTermsResponse,
+} from "@aws-sdk/client-cognito-identity-provider";
 import { ResourceNotFoundError } from "../errors";
 import type { Services } from "../services";
-import type { Terms } from "../services/userPoolService";
 import type { Target } from "./Target";
-
-interface DescribeTermsRequest {
-  UserPoolId: string;
-  TermsId: string;
-}
-interface DescribeTermsResponse {
-  Terms?: Terms;
-}
 
 export type DescribeTermsTarget = Target<
   DescribeTermsRequest,

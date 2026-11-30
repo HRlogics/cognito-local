@@ -3,14 +3,17 @@ import type {
   DeviceType,
   IdentityProviderType,
   LogDeliveryConfigurationType,
+  ManagedLoginBrandingType,
   MFAOptionType,
   ResourceServerType,
   RiskConfigurationType,
   SchemaAttributeType,
+  TermsType,
   UICustomizationType,
   UserImportJobType,
   UserPoolType,
   UserStatusType,
+  WebAuthnCredentialDescription,
 } from "@aws-sdk/client-cognito-identity-provider";
 import jwt, { type JwtPayload } from "jsonwebtoken";
 import { InvalidParameterError } from "../errors";
@@ -149,7 +152,7 @@ export interface User {
   /** epoch seconds of the last global sign-out; access tokens issued at or before it are revoked */
   AccessTokensRevokedAt?: number;
   Devices?: DeviceType[];
-  _webauthnCredentials?: WebAuthnCredential[];
+  _webauthnCredentials?: WebAuthnCredentialDescription[];
 
   /**
    * UnverifiedAttributeChanges is a list of attributes that have been requested to be changed
@@ -201,34 +204,10 @@ export interface Group {
   members?: readonly string[];
 }
 
-// Shapes for APIs that aws-sdk v2 has no types for
-export interface Terms {
-  TermsId: string;
-  UserPoolId: string;
-  TermsText?: string;
-  Version?: string;
-  CreationDate: Date;
-  LastModifiedDate: Date;
-}
-
-export interface ManagedLoginBranding {
-  ManagedLoginBrandingId: string;
-  UserPoolId: string;
-  ClientId?: string;
-  Settings?: unknown;
-  Assets?: unknown[];
-  CreationDate: Date;
-  LastModifiedDate: Date;
-}
-
-export interface WebAuthnCredential {
-  CredentialId: string;
-  FriendlyCredentialName?: string;
-  RelyingPartyId: string;
-  AuthenticatorAttachment: string;
-  AuthenticatorTransports: string[];
-  CreatedAt: Date;
-}
+// the SDK type, plus the app client the style belongs to for DescribeManagedLoginBrandingByClient
+type ManagedLoginBranding = ManagedLoginBrandingType & {
+  ClientId: string;
+};
 
 // Reserved UserPoolTags on CreateUserPool: fix the pool id, and the id of every app client
 // created in the pool afterwards ("use-name" reuses the ClientName). Not stored as tags.
@@ -246,7 +225,7 @@ export type UserPool = UserPoolType & {
   _identityProviders?: IdentityProviderType[];
   _resourceServers?: ResourceServerType[];
   _importJobs?: UserImportJobType[];
-  _terms?: Terms[];
+  _terms?: TermsType[];
   _managedLoginBranding?: ManagedLoginBranding[];
   _tags?: Record<string, string>;
   _pinnedClientId?: string;

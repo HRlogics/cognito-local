@@ -46,7 +46,7 @@ describe("GetUserAuthFactors target", () => {
     expect(result.ConfiguredUserAuthFactors).toEqual(["PASSWORD"]);
   });
 
-  it("returns SMS and TOTP factors when MFA configured", async () => {
+  it("returns SMS_OTP and SOFTWARE_TOKEN factors when MFA configured", async () => {
     const user = TDB.user({
       Username: "testuser",
       UserMFASettingList: ["SMS_MFA", "SOFTWARE_TOKEN_MFA"],
@@ -77,8 +77,8 @@ describe("GetUserAuthFactors target", () => {
     ]);
     expect(result.ConfiguredUserAuthFactors).toEqual([
       "PASSWORD",
-      "SMS",
-      "TOTP",
+      "SMS_OTP",
+      "SOFTWARE_TOKEN",
     ]);
   });
 

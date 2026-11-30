@@ -1,3 +1,7 @@
+import type {
+  DeleteWebAuthnCredentialRequest,
+  DeleteWebAuthnCredentialResponse,
+} from "@aws-sdk/client-cognito-identity-provider";
 import jwt from "jsonwebtoken";
 import {
   InvalidParameterError,
@@ -7,12 +11,6 @@ import {
 import type { Services } from "../services";
 import type { Token } from "../services/tokenGenerator";
 import type { Target } from "./Target";
-
-interface DeleteWebAuthnCredentialRequest {
-  AccessToken: string;
-  CredentialId: string;
-}
-type DeleteWebAuthnCredentialResponse = Record<string, never>;
 
 export type DeleteWebAuthnCredentialTarget = Target<
   DeleteWebAuthnCredentialRequest,

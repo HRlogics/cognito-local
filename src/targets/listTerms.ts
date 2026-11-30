@@ -1,17 +1,10 @@
+import type {
+  ListTermsRequest,
+  ListTermsResponse,
+} from "@aws-sdk/client-cognito-identity-provider";
 import type { Services } from "../services";
 import { paginate } from "../services/pagination";
-import type { Terms } from "../services/userPoolService";
 import type { Target } from "./Target";
-
-interface ListTermsRequest {
-  UserPoolId: string;
-  NextToken?: string;
-  MaxResults?: number;
-}
-interface ListTermsResponse {
-  Terms?: Terms[];
-  NextToken?: string;
-}
 
 export type ListTermsTarget = Target<ListTermsRequest, ListTermsResponse>;
 
@@ -28,7 +21,13 @@ export const ListTerms =
     );
 
     return {
-      Terms: page,
+      Terms: page.map((t) => ({
+        TermsId: t.TermsId,
+        TermsName: t.TermsName,
+        Enforcement: t.Enforcement,
+        CreationDate: t.CreationDate,
+        LastModifiedDate: t.LastModifiedDate,
+      })),
       NextToken: nextToken,
     };
   };

@@ -1,14 +1,9 @@
+import type { DeleteTermsRequest } from "@aws-sdk/client-cognito-identity-provider";
 import { ResourceNotFoundError } from "../errors";
 import type { Services } from "../services";
 import type { Target } from "./Target";
 
-interface DeleteTermsRequest {
-  UserPoolId: string;
-  TermsId: string;
-}
-type DeleteTermsResponse = Record<string, never>;
-
-export type DeleteTermsTarget = Target<DeleteTermsRequest, DeleteTermsResponse>;
+export type DeleteTermsTarget = Target<DeleteTermsRequest, object>;
 
 export const DeleteTerms =
   ({ cognito }: Pick<Services, "cognito">): DeleteTermsTarget =>

@@ -1,14 +1,11 @@
+import type {
+  ListUserPoolClientSecretsRequest,
+  ListUserPoolClientSecretsResponse,
+} from "@aws-sdk/client-cognito-identity-provider";
 import { ResourceNotFoundError } from "../errors";
 import type { Services } from "../services";
+import { clientSecrets } from "../services/appClient";
 import type { Target } from "./Target";
-
-interface ListUserPoolClientSecretsRequest {
-  UserPoolId: string;
-  ClientId: string;
-}
-interface ListUserPoolClientSecretsResponse {
-  ClientSecrets?: Array<{ ClientSecret?: string; CreatedDate?: Date }>;
-}
 
 export type ListUserPoolClientSecretsTarget = Target<
   ListUserPoolClientSecretsRequest,
@@ -24,13 +21,9 @@ export const ListUserPoolClientSecrets =
       throw new ResourceNotFoundError("App client not found");
     }
 
-    const secrets: Array<{ ClientSecret?: string; CreatedDate?: Date }> = [];
-    if (appClient.ClientSecret) {
-      secrets.push({
-        ClientSecret: appClient.ClientSecret,
-        CreatedDate: appClient.CreationDate,
-      });
-    }
-
-    return { ClientSecrets: secrets };
+    return {
+      ClientSecrets: clientSecrets(appClient).map(
+        ({ ClientSecretValue, ...descriptor }) => descriptor,
+      ),
+    };
   };

@@ -1,16 +1,10 @@
+import type {
+  UpdateTermsRequest,
+  UpdateTermsResponse,
+} from "@aws-sdk/client-cognito-identity-provider";
 import { ResourceNotFoundError } from "../errors";
 import type { Services } from "../services";
-import type { Terms } from "../services/userPoolService";
 import type { Target } from "./Target";
-
-interface UpdateTermsRequest {
-  UserPoolId: string;
-  TermsId: string;
-  TermsText?: string;
-}
-interface UpdateTermsResponse {
-  Terms?: Terms;
-}
 
 export type UpdateTermsTarget = Target<UpdateTermsRequest, UpdateTermsResponse>;
 
@@ -29,7 +23,10 @@ export const UpdateTerms =
 
     items[idx] = {
       ...items[idx],
-      TermsText: req.TermsText ?? items[idx].TermsText,
+      TermsName: req.TermsName ?? items[idx].TermsName,
+      TermsSource: req.TermsSource ?? items[idx].TermsSource,
+      Enforcement: req.Enforcement ?? items[idx].Enforcement,
+      Links: req.Links ?? items[idx].Links,
       LastModifiedDate: clock.get(),
     };
 
