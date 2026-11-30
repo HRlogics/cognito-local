@@ -230,6 +230,29 @@ describe(
           message: "User is disabled.",
         });
       });
+
+      it("cannot sign in at the login form", async () => {
+        const { client, userPoolId, clientId } = await setupAndAuthenticate();
+        await client.adminDisableUser({
+          UserPoolId: userPoolId,
+          Username: "testuser",
+        });
+
+        const res = await submitLogin(serverUrl(), {
+          client_id: clientId,
+          redirect_uri: "http://localhost:9876",
+          response_type: "code",
+          code_challenge: pkceChallenge(VERIFIER),
+          code_challenge_method: "S256",
+          scope: "openid email",
+          state: "",
+          username: "testuser",
+          password: "Password1!",
+        });
+
+        expect(res.status).toBe(200);
+        expect(await res.text()).toContain("Incorrect username or password");
+      });
     });
 
     describe("GET /logout", () => {
@@ -250,6 +273,20 @@ describe(
         expect(res.headers.get("location")).toBe(
           "http://localhost:9876/logout",
         );
+      });
+
+      it("rejects any logout_uri when the client has none registered", async () => {
+        const { clientId } = await setupAndAuthenticate();
+
+        const res = await fetch(
+          `${serverUrl()}/logout?${new URLSearchParams({
+            client_id: clientId,
+            logout_uri: "http://localhost:9876/logout",
+          }).toString()}`,
+          { redirect: "manual" },
+        );
+
+        expect(res.status).toBe(400);
       });
 
       it("rejects an unregistered logout_uri", async () => {

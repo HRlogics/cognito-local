@@ -171,7 +171,7 @@ export function attachOAuth2Routes(
     const user = await userPool.getUserByUsername(ctx, username);
 
     if (
-      !user ||
+      !user?.Enabled ||
       user.Password !== password ||
       user.UserStatus === "UNCONFIRMED"
     ) {
@@ -500,10 +500,7 @@ export function attachOAuth2Routes(
         .json({ error: "invalid_client", error_description: "Unknown client" });
     }
 
-    if (
-      appClient.LogoutURLs?.length &&
-      !appClient.LogoutURLs.includes(logout_uri)
-    ) {
+    if (!appClient.LogoutURLs?.includes(logout_uri)) {
       return badRequest(res, "logout_uri not registered");
     }
 
