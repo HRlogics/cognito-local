@@ -203,6 +203,35 @@ describe(
       });
     });
 
+    describe("a disabled user", () => {
+      it("cannot refresh tokens", async () => {
+        const { client, userPoolId, clientId, tokens } =
+          await setupAndAuthenticate();
+        await client.adminDisableUser({
+          UserPoolId: userPoolId,
+          Username: "testuser",
+        });
+
+        const res = await exchangeCode(serverUrl(), {
+          grant_type: "refresh_token",
+          refresh_token: tokens.refresh_token,
+          client_id: clientId,
+        });
+        expect(res.status).toBe(400);
+        expect((await res.json()).error).toBe("invalid_grant");
+
+        await expect(
+          client.getTokensFromRefreshToken({
+            RefreshToken: tokens.refresh_token,
+            ClientId: clientId,
+          }),
+        ).rejects.toMatchObject({
+          name: "NotAuthorizedException",
+          message: "User is disabled.",
+        });
+      });
+    });
+
     describe("GET /logout", () => {
       it("redirects to a registered logout_uri", async () => {
         const { clientId } = await setupAndAuthenticate({

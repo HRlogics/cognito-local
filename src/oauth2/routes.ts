@@ -310,7 +310,8 @@ export function attachOAuth2Routes(
         client_id,
       );
       const user = await userPool.getUserByRefreshToken(ctx, refresh_token);
-      if (!user) {
+      // a disabled user's refresh token is refused like an unknown one
+      if (!user?.Enabled) {
         return res.status(400).json({
           error: "invalid_grant",
           error_description: "Invalid refresh token",

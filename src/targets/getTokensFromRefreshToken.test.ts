@@ -32,6 +32,20 @@ describe("GetTokensFromRefreshToken target", () => {
     });
   });
 
+  it("refuses a disabled user", async () => {
+    mockUserPoolService.getUserByRefreshToken.mockResolvedValue(
+      TDB.user({ Enabled: false, RefreshTokens: ["valid-refresh-token"] }),
+    );
+
+    await expect(
+      getTokensFromRefreshToken(TestContext, {
+        RefreshToken: "valid-refresh-token",
+        ClientId: "test-client",
+      }),
+    ).rejects.toEqual(new NotAuthorizedError("User is disabled."));
+    expect(mockTokenGenerator.generate).not.toHaveBeenCalled();
+  });
+
   it("generates new tokens from a valid refresh token", async () => {
     const user = TDB.user({ RefreshTokens: ["valid-refresh-token"] });
     mockUserPoolService.getUserByRefreshToken.mockResolvedValue(user);
