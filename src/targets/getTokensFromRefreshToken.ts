@@ -29,6 +29,9 @@ export const GetTokensFromRefreshToken =
     if (!user || !userPoolClient) {
       throw new NotAuthorizedError();
     }
+    if (!user.Enabled) {
+      throw new NotAuthorizedError("User is disabled.");
+    }
 
     const userGroups = await userPool.listUserGroupMembership(ctx, user);
 

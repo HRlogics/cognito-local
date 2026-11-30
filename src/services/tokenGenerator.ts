@@ -67,7 +67,7 @@ type RawToken = Record<
 
 const applyTokenOverrides = (
   token: RawToken,
-  overrides: TokenOverrides,
+  overrides: TokenOverrides | undefined,
 ): RawToken => {
   // TODO: support group overrides
 
@@ -189,7 +189,7 @@ export class JwtTokenGenerator implements TokenGenerator {
     const authTime = Math.floor(this.clock.get().getTime() / 1000);
     const sub = attributeValue("sub", user.Attributes);
 
-    const accessToken: RawToken = {
+    let accessToken: RawToken = {
       auth_time: authTime,
       client_id: userPoolClient.ClientId,
       event_id: eventId,
@@ -245,6 +245,11 @@ export class JwtTokenGenerator implements TokenGenerator {
       });
 
       idToken = applyTokenOverrides(idToken, result.claimsOverrideDetails);
+
+      // V2 response. scopesToAdd and scopesToSuppress are not applied.
+      const v2 = result.claimsAndScopeOverrideDetails;
+      accessToken = applyTokenOverrides(accessToken, v2?.accessTokenGeneration);
+      idToken = applyTokenOverrides(idToken, v2?.idTokenGeneration);
     }
 
     const issuer = `${this.tokenConfig.IssuerDomain}/${userPoolClient.UserPoolId}`;

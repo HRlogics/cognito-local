@@ -171,7 +171,7 @@ export function attachOAuth2Routes(
     const user = await userPool.getUserByUsername(ctx, username);
 
     if (
-      !user ||
+      !user?.Enabled ||
       user.Password !== password ||
       user.UserStatus === "UNCONFIRMED"
     ) {
@@ -310,7 +310,8 @@ export function attachOAuth2Routes(
         client_id,
       );
       const user = await userPool.getUserByRefreshToken(ctx, refresh_token);
-      if (!user) {
+      // a disabled user's refresh token is refused like an unknown one
+      if (!user?.Enabled) {
         return res.status(400).json({
           error: "invalid_grant",
           error_description: "Invalid refresh token",
@@ -499,10 +500,7 @@ export function attachOAuth2Routes(
         .json({ error: "invalid_client", error_description: "Unknown client" });
     }
 
-    if (
-      appClient.LogoutURLs?.length &&
-      !appClient.LogoutURLs.includes(logout_uri)
-    ) {
+    if (!appClient.LogoutURLs?.includes(logout_uri)) {
       return badRequest(res, "logout_uri not registered");
     }
 

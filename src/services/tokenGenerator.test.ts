@@ -69,6 +69,39 @@ describe("JwtTokenGenerator", () => {
       });
     });
 
+    it("applies a V2 response to the access token and the id token", async () => {
+      mockTriggers.enabled.mockImplementation(
+        (name) => name === "PreTokenGeneration",
+      );
+      mockTriggers.preTokenGeneration.mockResolvedValue({
+        claimsAndScopeOverrideDetails: {
+          accessTokenGeneration: {
+            claimsToAddOrOverride: { roles: "admin" },
+            claimsToSuppress: ["event_id"],
+          },
+          idTokenGeneration: { claimsToAddOrOverride: { tenant: "acme" } },
+        },
+      });
+
+      const tokens = await tokenGenerator.generate(
+        TestContext,
+        user,
+        [],
+        TDB.appClient(),
+        undefined,
+        "Authentication",
+      );
+
+      const accessToken = jwt.decode(tokens.AccessToken);
+      expect(accessToken).toMatchObject({ roles: "admin" });
+      expect(accessToken).not.toHaveProperty("event_id");
+      expect(accessToken).not.toHaveProperty("tenant");
+
+      const idToken = jwt.decode(tokens.IdToken);
+      expect(idToken).toMatchObject({ tenant: "acme" });
+      expect(idToken).not.toHaveProperty("roles");
+    });
+
     it("passes the user's groups to the trigger", async () => {
       mockTriggers.enabled.mockImplementation(
         (name) => name === "PreTokenGeneration",

@@ -10,6 +10,7 @@ import type {
   PreAuthenticationTriggerEvent,
   PreSignUpTriggerEvent,
   PreTokenGenerationTriggerEvent,
+  PreTokenGenerationV2TriggerEvent,
   UserMigrationTriggerEvent,
   VerifyAuthChallengeResponseTriggerEvent,
 } from "aws-lambda";
@@ -160,8 +161,11 @@ export type CustomMessageTriggerResponse =
 export type UserMigrationTriggerResponse =
   UserMigrationTriggerEvent["response"];
 export type PreSignUpTriggerResponse = PreSignUpTriggerEvent["response"];
-export type PreTokenGenerationTriggerResponse =
-  PreTokenGenerationTriggerEvent["response"];
+// a V1 lambda answers with claimsOverrideDetails, a V2 lambda with claimsAndScopeOverrideDetails
+export type PreTokenGenerationTriggerResponse = Partial<
+  PreTokenGenerationTriggerEvent["response"] &
+    PreTokenGenerationV2TriggerEvent["response"]
+>;
 export type PostAuthenticationTriggerResponse =
   PostAuthenticationTriggerEvent["response"];
 export type PostConfirmationTriggerResponse =

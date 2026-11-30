@@ -203,6 +203,58 @@ describe(
       });
     });
 
+    describe("a disabled user", () => {
+      it("cannot refresh tokens", async () => {
+        const { client, userPoolId, clientId, tokens } =
+          await setupAndAuthenticate();
+        await client.adminDisableUser({
+          UserPoolId: userPoolId,
+          Username: "testuser",
+        });
+
+        const res = await exchangeCode(serverUrl(), {
+          grant_type: "refresh_token",
+          refresh_token: tokens.refresh_token,
+          client_id: clientId,
+        });
+        expect(res.status).toBe(400);
+        expect((await res.json()).error).toBe("invalid_grant");
+
+        await expect(
+          client.getTokensFromRefreshToken({
+            RefreshToken: tokens.refresh_token,
+            ClientId: clientId,
+          }),
+        ).rejects.toMatchObject({
+          name: "NotAuthorizedException",
+          message: "User is disabled.",
+        });
+      });
+
+      it("cannot sign in at the login form", async () => {
+        const { client, userPoolId, clientId } = await setupAndAuthenticate();
+        await client.adminDisableUser({
+          UserPoolId: userPoolId,
+          Username: "testuser",
+        });
+
+        const res = await submitLogin(serverUrl(), {
+          client_id: clientId,
+          redirect_uri: "http://localhost:9876",
+          response_type: "code",
+          code_challenge: pkceChallenge(VERIFIER),
+          code_challenge_method: "S256",
+          scope: "openid email",
+          state: "",
+          username: "testuser",
+          password: "Password1!",
+        });
+
+        expect(res.status).toBe(200);
+        expect(await res.text()).toContain("Incorrect username or password");
+      });
+    });
+
     describe("GET /logout", () => {
       it("redirects to a registered logout_uri", async () => {
         const { clientId } = await setupAndAuthenticate({
@@ -221,6 +273,20 @@ describe(
         expect(res.headers.get("location")).toBe(
           "http://localhost:9876/logout",
         );
+      });
+
+      it("rejects any logout_uri when the client has none registered", async () => {
+        const { clientId } = await setupAndAuthenticate();
+
+        const res = await fetch(
+          `${serverUrl()}/logout?${new URLSearchParams({
+            client_id: clientId,
+            logout_uri: "http://localhost:9876/logout",
+          }).toString()}`,
+          { redirect: "manual" },
+        );
+
+        expect(res.status).toBe(400);
       });
 
       it("rejects an unregistered logout_uri", async () => {
