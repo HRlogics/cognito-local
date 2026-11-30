@@ -16,7 +16,7 @@
     "start:watch": "nodemon",
     "test": "vitest",
     "type-check": "tsc --noEmit",
-    "prepare": "husky"
+    "prepare": "git config core.hooksPath .githooks || true"
   },
   "devDependencies": {
     "@biomejs/biome": "2.5.14",
@@ -35,7 +35,6 @@
     "cognito-srp-helper": "^2.3.5",
     "doctoc": "^2.5.0",
     "esbuild": "^0.28.2",
-    "husky": "^9.1.7",
     "lint-staged": "^17.6.0",
     "nodemon": "^3.1.14",
     "supertest": "^7.3.0",
