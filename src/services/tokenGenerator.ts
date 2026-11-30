@@ -67,7 +67,7 @@ type RawToken = Record<
 
 const applyTokenOverrides = (
   token: RawToken,
-  overrides: TokenOverrides,
+  overrides: TokenOverrides | undefined,
 ): RawToken => {
   // TODO: support group overrides
 
@@ -246,14 +246,10 @@ export class JwtTokenGenerator implements TokenGenerator {
 
       idToken = applyTokenOverrides(idToken, result.claimsOverrideDetails);
 
-      // V2: claimsAndScopeOverrideDetails.accessTokenGeneration applies to access token
-      const v2 = (result as any).claimsAndScopeOverrideDetails;
-      if (v2?.accessTokenGeneration) {
-        accessToken = applyTokenOverrides(accessToken, v2.accessTokenGeneration);
-      }
-      if (v2?.idTokenGeneration) {
-        idToken = applyTokenOverrides(idToken, v2.idTokenGeneration);
-      }
+      // V2 response. scopesToAdd and scopesToSuppress are not applied.
+      const v2 = result.claimsAndScopeOverrideDetails;
+      accessToken = applyTokenOverrides(accessToken, v2?.accessTokenGeneration);
+      idToken = applyTokenOverrides(idToken, v2?.idTokenGeneration);
     }
 
     const issuer = `${this.tokenConfig.IssuerDomain}/${userPoolClient.UserPoolId}`;
