@@ -1,15 +1,13 @@
 import { randomUUID } from "node:crypto";
+import type {
+  CompleteWebAuthnRegistrationRequest,
+  CompleteWebAuthnRegistrationResponse,
+} from "@aws-sdk/client-cognito-identity-provider";
 import jwt from "jsonwebtoken";
 import { InvalidParameterError, UserNotFoundError } from "../errors";
 import type { Services } from "../services";
 import type { Token } from "../services/tokenGenerator";
 import type { Target } from "./Target";
-
-interface CompleteWebAuthnRegistrationRequest {
-  AccessToken: string;
-  Credential?: { friendlyName?: string };
-}
-type CompleteWebAuthnRegistrationResponse = Record<string, never>;
 
 export type CompleteWebAuthnRegistrationTarget = Target<
   CompleteWebAuthnRegistrationRequest,
@@ -39,7 +37,9 @@ export const CompleteWebAuthnRegistration =
     const credentials = user._webauthnCredentials ?? [];
     credentials.push({
       CredentialId: randomUUID(),
-      FriendlyCredentialName: req.Credential?.friendlyName,
+      FriendlyCredentialName: (
+        req.Credential as { friendlyName?: string } | undefined
+      )?.friendlyName,
       RelyingPartyId: "localhost",
       AuthenticatorAttachment: "platform",
       AuthenticatorTransports: ["internal"],

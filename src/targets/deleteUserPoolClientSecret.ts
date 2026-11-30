@@ -1,13 +1,11 @@
-import { ResourceNotFoundError } from "../errors";
+import type {
+  DeleteUserPoolClientSecretRequest,
+  DeleteUserPoolClientSecretResponse,
+} from "@aws-sdk/client-cognito-identity-provider";
+import { InvalidParameterError, ResourceNotFoundError } from "../errors";
 import type { Services } from "../services";
+import { clientSecrets, withClientSecrets } from "../services/appClient";
 import type { Target } from "./Target";
-
-interface DeleteUserPoolClientSecretRequest {
-  UserPoolId: string;
-  ClientId: string;
-  SecretId?: string;
-}
-type DeleteUserPoolClientSecretResponse = Record<string, never>;
 
 export type DeleteUserPoolClientSecretTarget = Target<
   DeleteUserPoolClientSecretRequest,
@@ -23,10 +21,20 @@ export const DeleteUserPoolClientSecret =
       throw new ResourceNotFoundError("App client not found");
     }
 
-    await userPool.saveAppClient(ctx, {
-      ...appClient,
-      ClientSecret: undefined,
-    });
+    const secrets = clientSecrets(appClient);
+    const remaining = secrets.filter(
+      (s) => s.ClientSecretId !== req.ClientSecretId,
+    );
+    if (remaining.length === secrets.length) {
+      throw new ResourceNotFoundError("Client secret not found");
+    }
+    if (!remaining.length) {
+      throw new InvalidParameterError(
+        "You cannot delete the last remaining secret for an app client.",
+      );
+    }
+
+    await userPool.saveAppClient(ctx, withClientSecrets(appClient, remaining));
 
     return {};
   };

@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import type {
   AdminInitiateAuthRequest,
   AdminInitiateAuthResponse,
-} from "aws-sdk/clients/cognitoidentityserviceprovider";
+} from "@aws-sdk/client-cognito-identity-provider";
 import {
   InvalidParameterError,
   NotAuthorizedError,
@@ -14,7 +14,7 @@ import {
 import type { Services } from "../services";
 import type { Context } from "../services/context";
 import { newPasswordChallenge } from "./challenges";
-import type { Target } from "./Target";
+import type { RequiredMembers, Target } from "./Target";
 
 export type AdminInitiateAuthTarget = Target<
   AdminInitiateAuthRequest,
@@ -29,7 +29,7 @@ type AdminInitiateAuthServices = Pick<
 const adminUserPasswordAuthFlow = async (
   ctx: Context,
   services: AdminInitiateAuthServices,
-  req: AdminInitiateAuthRequest,
+  req: RequiredMembers<AdminInitiateAuthRequest>,
 ): Promise<AdminInitiateAuthResponse> => {
   if (!req.AuthParameters) {
     throw new InvalidParameterError(
@@ -144,7 +144,7 @@ const adminUserPasswordAuthFlow = async (
 const refreshTokenAuthFlow = async (
   ctx: Context,
   services: AdminInitiateAuthServices,
-  req: AdminInitiateAuthRequest,
+  req: RequiredMembers<AdminInitiateAuthRequest>,
 ): Promise<AdminInitiateAuthResponse> => {
   if (!req.AuthParameters) {
     throw new InvalidParameterError(
@@ -201,7 +201,7 @@ const refreshTokenAuthFlow = async (
 const customAuthFlow = async (
   ctx: Context,
   services: AdminInitiateAuthServices,
-  req: AdminInitiateAuthRequest,
+  req: RequiredMembers<AdminInitiateAuthRequest>,
 ): Promise<AdminInitiateAuthResponse> => {
   if (!services.triggers.enabled("DefineAuthChallenge")) {
     throw new UnsupportedError(

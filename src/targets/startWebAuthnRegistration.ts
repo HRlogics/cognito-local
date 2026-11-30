@@ -1,16 +1,13 @@
 import * as crypto from "node:crypto";
+import type {
+  StartWebAuthnRegistrationRequest,
+  StartWebAuthnRegistrationResponse,
+} from "@aws-sdk/client-cognito-identity-provider";
 import jwt from "jsonwebtoken";
 import { InvalidParameterError, UserNotFoundError } from "../errors";
 import type { Services } from "../services";
 import type { Token } from "../services/tokenGenerator";
 import type { Target } from "./Target";
-
-interface StartWebAuthnRegistrationRequest {
-  AccessToken: string;
-}
-interface StartWebAuthnRegistrationResponse {
-  CredentialCreationOptions?: unknown;
-}
 
 export type StartWebAuthnRegistrationTarget = Target<
   StartWebAuthnRegistrationRequest,

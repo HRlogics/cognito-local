@@ -1,3 +1,5 @@
+import type { KMSClientConfig } from "@aws-sdk/client-kms";
+import type { LambdaClientConfig } from "@aws-sdk/client-lambda";
 import mergeWith from "lodash.mergewith";
 import type { Context } from "../services/context";
 import type { KMSConfig } from "../services/crypto";
@@ -13,10 +15,10 @@ export type UserPoolDefaults = Omit<
 >;
 
 export interface Config {
-  LambdaClient: AWS.Lambda.ClientConfiguration;
+  LambdaClient: LambdaClientConfig;
   TriggerFunctions: FunctionConfig;
   UserPoolDefaults: UserPoolDefaults;
-  KMSConfig?: AWS.KMS.ClientConfiguration & KMSConfig;
+  KMSConfig?: KMSClientConfig & KMSConfig;
   ServerConfig: ServerOptions;
   TokenConfig: TokenConfig;
 }

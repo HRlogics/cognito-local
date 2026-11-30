@@ -15,19 +15,15 @@ describe(
       it("creates a group with only the required parameters", async () => {
         const client = Cognito();
 
-        const pool = await client
-          .createUserPool({
-            PoolName: "test",
-          })
-          .promise();
+        const pool = await client.createUserPool({
+          PoolName: "test",
+        });
         const userPoolId = pool.UserPool?.Id!;
 
-        const createGroupResult = await client
-          .createGroup({
-            GroupName: "abc",
-            UserPoolId: userPoolId,
-          })
-          .promise();
+        const createGroupResult = await client.createGroup({
+          GroupName: "abc",
+          UserPoolId: userPoolId,
+        });
 
         expect(createGroupResult).toEqual({
           Group: {
@@ -42,22 +38,18 @@ describe(
       it("creates a group with all parameters", async () => {
         const client = Cognito();
 
-        const pool = await client
-          .createUserPool({
-            PoolName: "test",
-          })
-          .promise();
+        const pool = await client.createUserPool({
+          PoolName: "test",
+        });
         const userPoolId = pool.UserPool?.Id!;
 
-        const createGroupResult = await client
-          .createGroup({
-            Description: "Description",
-            GroupName: "abc",
-            Precedence: 1,
-            RoleArn: "arn",
-            UserPoolId: userPoolId,
-          })
-          .promise();
+        const createGroupResult = await client.createGroup({
+          Description: "Description",
+          GroupName: "abc",
+          Precedence: 1,
+          RoleArn: "arn",
+          UserPoolId: userPoolId,
+        });
 
         expect(createGroupResult).toEqual({
           Group: {

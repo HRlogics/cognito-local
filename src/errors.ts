@@ -109,6 +109,12 @@ export class AliasExistsError extends CognitoError {
   }
 }
 
+export class LimitExceededError extends CognitoError {
+  public constructor(message: string) {
+    super("LimitExceededException", message);
+  }
+}
+
 export class InvalidParameterError extends CognitoError {
   public constructor(message = "Invalid parameter") {
     super("InvalidParameterException", message);

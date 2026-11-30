@@ -3,7 +3,7 @@ import type {
   DeliveryMediumType,
   InitiateAuthRequest,
   InitiateAuthResponse,
-} from "aws-sdk/clients/cognitoidentityserviceprovider";
+} from "@aws-sdk/client-cognito-identity-provider";
 import {
   InvalidParameterError,
   NotAuthorizedError,
@@ -22,7 +22,7 @@ import {
   type User,
 } from "../services/userPoolService";
 import { newPasswordChallenge } from "./challenges";
-import type { Target } from "./Target";
+import type { RequiredMembers, Target } from "./Target";
 
 export type InitiateAuthTarget = Target<
   InitiateAuthRequest,
@@ -37,7 +37,7 @@ type InitiateAuthServices = Pick<
 const smsMfaChallenge = async (
   ctx: Context,
   user: User,
-  req: InitiateAuthRequest,
+  req: RequiredMembers<InitiateAuthRequest>,
   userPool: UserPoolService,
   services: InitiateAuthServices,
 ): Promise<InitiateAuthResponse> => {
@@ -130,7 +130,7 @@ const enabledMfaMethods = (
 const verifyMfaChallenge = async (
   ctx: Context,
   user: User,
-  req: InitiateAuthRequest,
+  req: RequiredMembers<InitiateAuthRequest>,
   userPool: UserPoolService,
   services: InitiateAuthServices,
 ): Promise<InitiateAuthResponse> => {
@@ -159,7 +159,7 @@ const verifyMfaChallenge = async (
 const verifyPasswordChallenge = async (
   ctx: Context,
   user: User,
-  _req: InitiateAuthRequest,
+  _req: RequiredMembers<InitiateAuthRequest>,
   userPool: UserPoolService,
   userPoolClient: AppClient,
   services: InitiateAuthServices,
@@ -190,7 +190,7 @@ const verifyPasswordChallenge = async (
 
 const userPasswordAuthFlow = async (
   ctx: Context,
-  req: InitiateAuthRequest,
+  req: RequiredMembers<InitiateAuthRequest>,
   userPool: UserPoolService,
   userPoolClient: AppClient,
   services: InitiateAuthServices,
@@ -280,7 +280,7 @@ const userPasswordAuthFlow = async (
 
 const refreshTokenAuthFlow = async (
   ctx: Context,
-  req: InitiateAuthRequest,
+  req: RequiredMembers<InitiateAuthRequest>,
   userPool: UserPoolService,
   userPoolClient: AppClient,
   services: InitiateAuthServices,
@@ -338,7 +338,7 @@ const refreshTokenAuthFlow = async (
 
 const userSrpAuthFlow = async (
   ctx: Context,
-  req: InitiateAuthRequest,
+  req: RequiredMembers<InitiateAuthRequest>,
   userPool: UserPoolService,
   userPoolClient: AppClient,
   _services: InitiateAuthServices,
@@ -415,7 +415,7 @@ const userSrpAuthFlow = async (
 
 const customAuthFlow = async (
   ctx: Context,
-  req: InitiateAuthRequest,
+  req: RequiredMembers<InitiateAuthRequest>,
   userPool: UserPoolService,
   userPoolClient: AppClient,
   services: InitiateAuthServices,

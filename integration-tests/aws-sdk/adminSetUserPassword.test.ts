@@ -15,38 +15,30 @@ describe(
       it("sets a permanent password", async () => {
         const client = Cognito();
 
-        const pool = await client
-          .createUserPool({
-            PoolName: "test",
-          })
-          .promise();
+        const pool = await client.createUserPool({
+          PoolName: "test",
+        });
         const userPoolId = pool.UserPool?.Id!;
 
         // create the user
-        const createUserResult = await client
-          .adminCreateUser({
-            UserAttributes: [{ Name: "phone_number", Value: "+61400000000" }],
-            Username: "abc",
-            UserPoolId: userPoolId,
-          })
-          .promise();
+        const createUserResult = await client.adminCreateUser({
+          UserAttributes: [{ Name: "phone_number", Value: "+61400000000" }],
+          Username: "abc",
+          UserPoolId: userPoolId,
+        });
 
-        await client
-          .adminSetUserPassword({
-            Username: "abc",
-            UserPoolId: userPoolId,
-            Password: "newPassword",
-            Permanent: true,
-          })
-          .promise();
+        await client.adminSetUserPassword({
+          Username: "abc",
+          UserPoolId: userPoolId,
+          Password: "newPassword",
+          Permanent: true,
+        });
 
         // verify they exist
-        const result = await client
-          .adminGetUser({
-            Username: "abc",
-            UserPoolId: userPoolId,
-          })
-          .promise();
+        const result = await client.adminGetUser({
+          Username: "abc",
+          UserPoolId: userPoolId,
+        });
 
         expect(result).toEqual({
           Enabled: true,

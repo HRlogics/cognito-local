@@ -1,19 +1,13 @@
+import type {
+  AuthFactorType,
+  GetUserAuthFactorsRequest,
+  GetUserAuthFactorsResponse,
+} from "@aws-sdk/client-cognito-identity-provider";
 import jwt from "jsonwebtoken";
 import { InvalidParameterError, UserNotFoundError } from "../errors";
 import type { Services } from "../services";
 import type { Token } from "../services/tokenGenerator";
 import type { Target } from "./Target";
-
-interface GetUserAuthFactorsRequest {
-  AccessToken: string;
-}
-
-interface GetUserAuthFactorsResponse {
-  Username?: string;
-  PreferredMfaSetting?: string;
-  UserMFASettingList?: string[];
-  ConfiguredUserAuthFactors?: string[];
-}
 
 export type GetUserAuthFactorsTarget = Target<
   GetUserAuthFactorsRequest,
@@ -39,12 +33,15 @@ export const GetUserAuthFactors =
       throw new UserNotFoundError();
     }
 
-    const factors: string[] = ["PASSWORD"];
+    const factors: AuthFactorType[] = ["PASSWORD"];
     if (user.UserMFASettingList) {
       for (const mfa of user.UserMFASettingList) {
-        if (mfa === "SMS_MFA") factors.push("SMS");
-        if (mfa === "SOFTWARE_TOKEN_MFA") factors.push("TOTP");
+        if (mfa === "SMS_MFA") factors.push("SMS_OTP");
+        if (mfa === "SOFTWARE_TOKEN_MFA") factors.push("SOFTWARE_TOKEN");
       }
+    }
+    if (user._webauthnCredentials?.length) {
+      factors.push("WEB_AUTHN");
     }
 
     return {

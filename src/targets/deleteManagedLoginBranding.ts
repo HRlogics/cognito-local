@@ -1,16 +1,11 @@
+import type { DeleteManagedLoginBrandingRequest } from "@aws-sdk/client-cognito-identity-provider";
 import { ResourceNotFoundError } from "../errors";
 import type { Services } from "../services";
 import type { Target } from "./Target";
 
-interface DeleteManagedLoginBrandingRequest {
-  UserPoolId: string;
-  ManagedLoginBrandingId: string;
-}
-type DeleteManagedLoginBrandingResponse = Record<string, never>;
-
 export type DeleteManagedLoginBrandingTarget = Target<
   DeleteManagedLoginBrandingRequest,
-  DeleteManagedLoginBrandingResponse
+  object
 >;
 
 export const DeleteManagedLoginBranding =

@@ -1,12 +1,12 @@
 # Cognito Local
 
-**122 SDK targets + 7 OAuth2/OIDC endpoints = 100% AWS Cognito User Pool API coverage**
+**122 SDK targets + 7 OAuth2/OIDC endpoints: the AWS Cognito User Pool API apart from the operations under [Not implemented](#not-implemented)**
 
-`Build: passing` | `Tests: 883 passing` | `License: MIT` | `Node >= 26.13`
+`Build: passing` | `Tests: 886 passing` | `License: MIT` | `Node >= 26.13`
 
 A local Amazon Cognito User Pool emulator for development and testing. Drop-in replacement for the real service -- point your SDK at `http://localhost:9229` and go.
 
-> Fork of [jagregory/cognito-local](https://github.com/jagregory/cognito-local), upgraded from partial coverage to full API parity.
+> Fork of [jagregory/cognito-local](https://github.com/jagregory/cognito-local), upgraded from partial coverage to most of the API.
 
 ---
 
@@ -40,6 +40,7 @@ A local Amazon Cognito User Pool emulator for development and testing. Drop-in r
   - [Test endpoints](#test-endpoints)
   - [Data Storage](#data-storage)
 - [API Parity Summary](#api-parity-summary)
+  - [Not implemented](#not-implemented)
 - [Tech Stack](#tech-stack)
 - [Roadmap](#roadmap)
 - [Contributing](#contributing)
@@ -219,6 +220,8 @@ mkdir -p .cognito && echo '{}' > .cognito/config.json
 | `UserPoolDefaults.UsernameAttributes` | string[] | `["email"]` | Default username attributes |
 | `KMSConfig.endpoint` | string | -- | Local KMS endpoint |
 
+`LambdaClient` and `KMSConfig` go straight to the AWS SDK for JavaScript v3 `Lambda` and `KMS` client constructors, so any v3 client option works there. v2 options such as `maxRetries` or `httpOptions` are ignored: use `maxAttempts` and `requestHandler`.
+
 ### Lambda Triggers
 
 Configure triggers by mapping trigger names to Lambda function names:
@@ -295,7 +298,21 @@ User Pools are stored as JSON files in `.cognito/db/`. Clients are stored in `.c
 | Tags, terms, risk, logging | 12 | All implemented |
 | Other | 4 | All implemented |
 | OAuth2/OIDC endpoints | 7 | All implemented |
-| **Total** | **~129** | **100%** |
+| **Total** | **~129** | 122 of the 153 SDK operations, plus 7 endpoints |
+
+### Not implemented
+
+These operations of `@aws-sdk/client-cognito-identity-provider` 3.1181 answer `CognitoLocal#Unsupported`:
+
+| Area | Operations |
+|------|------------|
+| Sessions | ListUserSessions, RevokeUserSession, AdminListUserSessions, AdminRevokeUserSession, GetUserPoolSessionConfiguration, SetUserPoolSessionConfiguration, GetUserPoolClientSessionConfiguration, SetUserPoolClientSessionConfiguration |
+| Point-in-time recovery | StartPointInTimeRecovery, InitiatePointInTimeRecovery, CancelPointInTimeRecovery, DescribePointInTimeRecovery, ListPointInTimeRecoveries |
+| Replicas | CreateUserPoolReplica, DeleteUserPoolReplica, UpdateUserPoolReplica, ListUserPoolReplicas |
+| CIMD policies and client metadata URLs | CreateCIMDPolicy, DescribeCIMDPolicy, UpdateCIMDPolicy, DeleteCIMDPolicy, ListCIMDPolicies, ListClientMetadataURLs, UpdateClientMetadataURLState |
+| Other | AdminGetUserAuthFactors, AdminDeleteSoftwareToken, DescribeTermsByClient, GetClientToken, GetDerivedToken, GetProvisionedLimit, UpdateProvisionedLimit |
+
+Choice-based and passwordless sign-in is not implemented either: InitiateAuth with `USER_AUTH`, the `SELECT_CHALLENGE`, `EMAIL_OTP`, `SMS_OTP` and `WEB_AUTHN` challenges, and SignUp without a password.
 
 ---
 

@@ -279,7 +279,7 @@ describe("AdminInitiateAuth target", () => {
     );
   });
 
-  it.each(["ADMIN_USER_PASSWORD_AUTH", "REFRESH_TOKEN_AUTH"])(
+  it.each(["ADMIN_USER_PASSWORD_AUTH", "REFRESH_TOKEN_AUTH"] as const)(
     "throws if the user is disabled (%s)",
     async (authFlow) => {
       const user = TDB.user({ Enabled: false });

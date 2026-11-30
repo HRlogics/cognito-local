@@ -45,39 +45,33 @@ describe(
     ) {
       const client = Cognito();
 
-      const pool = await client.createUserPool({ PoolName: "test" }).promise();
+      const pool = await client.createUserPool({ PoolName: "test" });
       const userPoolId = pool.UserPool!.Id!;
 
-      const upc = await client
-        .createUserPoolClient({
-          UserPoolId: userPoolId,
-          ClientName: "test",
-          AllowedOAuthFlows: ["code"],
-          AllowedOAuthScopes: ["openid", "email", "profile"],
-          CallbackURLs: ["http://localhost:9876"],
-          ...clientOverrides,
-        })
-        .promise();
+      const upc = await client.createUserPoolClient({
+        UserPoolId: userPoolId,
+        ClientName: "test",
+        AllowedOAuthFlows: ["code"],
+        AllowedOAuthScopes: ["openid", "email", "profile"],
+        CallbackURLs: ["http://localhost:9876"],
+        ...clientOverrides,
+      });
       const clientId = upc.UserPoolClient!.ClientId!;
       const clientSecret = upc.UserPoolClient!.ClientSecret;
 
-      await client
-        .adminCreateUser({
-          UserPoolId: userPoolId,
-          Username: "testuser",
-          TemporaryPassword: "Temp1234!",
-          UserAttributes: [{ Name: "email", Value: "test@example.com" }],
-          MessageAction: "SUPPRESS",
-        })
-        .promise();
-      await client
-        .adminSetUserPassword({
-          UserPoolId: userPoolId,
-          Username: "testuser",
-          Password: "Password1!",
-          Permanent: true,
-        })
-        .promise();
+      await client.adminCreateUser({
+        UserPoolId: userPoolId,
+        Username: "testuser",
+        TemporaryPassword: "Temp1234!",
+        UserAttributes: [{ Name: "email", Value: "test@example.com" }],
+        MessageAction: "SUPPRESS",
+      });
+      await client.adminSetUserPassword({
+        UserPoolId: userPoolId,
+        Username: "testuser",
+        Password: "Password1!",
+        Permanent: true,
+      });
 
       const challenge = pkceChallenge(VERIFIER);
 

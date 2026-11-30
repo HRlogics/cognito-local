@@ -1,4 +1,4 @@
-import type { AttributeListType } from "aws-sdk/clients/cognitoidentityserviceprovider";
+import type { AttributeType } from "@aws-sdk/client-cognito-identity-provider";
 import jwt from "jsonwebtoken";
 import { beforeEach, describe, expect, it, type MockedObject } from "vitest";
 import { ClockFake } from "../__tests__/clockFake";
@@ -549,7 +549,7 @@ describe("User Pool Service", () => {
   });
 
   describe("attributes", () => {
-    const attributes: AttributeListType = [
+    const attributes: AttributeType[] = [
       { Name: "email", Value: "example@example.com" },
       { Name: "sub", Value: "uuid" },
     ];

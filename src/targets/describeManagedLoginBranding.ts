@@ -1,15 +1,10 @@
+import type {
+  DescribeManagedLoginBrandingRequest,
+  DescribeManagedLoginBrandingResponse,
+} from "@aws-sdk/client-cognito-identity-provider";
 import { ResourceNotFoundError } from "../errors";
 import type { Services } from "../services";
-import type { ManagedLoginBranding } from "../services/userPoolService";
 import type { Target } from "./Target";
-
-interface DescribeManagedLoginBrandingRequest {
-  UserPoolId: string;
-  ManagedLoginBrandingId: string;
-}
-interface DescribeManagedLoginBrandingResponse {
-  ManagedLoginBranding?: ManagedLoginBranding;
-}
 
 export type DescribeManagedLoginBrandingTarget = Target<
   DescribeManagedLoginBrandingRequest,

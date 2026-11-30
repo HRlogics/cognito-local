@@ -202,7 +202,7 @@ describe("USER_SRP_AUTH end-to-end", () => {
       );
       return wrapAuthChallenge(signSrpSession(session, initResp), {
         ClientId: userPoolClient.ClientId,
-        ChallengeName: "PASSWORD_VERIFIER",
+        ChallengeName: "PASSWORD_VERIFIER" as const,
         ChallengeResponses: { USERNAME: user.Username },
       });
     };

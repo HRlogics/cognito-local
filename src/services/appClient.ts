@@ -1,10 +1,11 @@
 import type {
   AnalyticsConfigurationType,
-  ExplicitAuthFlowsListType,
-  OAuthFlowsType,
+  ClientSecretDescriptorType,
+  ExplicitAuthFlowsType,
+  OAuthFlowType,
   PreventUserExistenceErrorTypes,
   TokenValidityUnitsType,
-} from "aws-sdk/clients/cognitoidentityserviceprovider";
+} from "@aws-sdk/client-cognito-identity-provider";
 import { createTranslator } from "short-uuid";
 
 export interface AppClient {
@@ -51,7 +52,7 @@ export interface AppClient {
   /**
    * The authentication flows that are supported by the user pool clients. Flow names without the ALLOW_ prefix are deprecated in favor of new names with the ALLOW_ prefix. Note that values with ALLOW_ prefix cannot be used along with values without ALLOW_ prefix. Valid values include:    ALLOW_ADMIN_USER_PASSWORD_AUTH: Enable admin based user password authentication flow ADMIN_USER_PASSWORD_AUTH. This setting replaces the ADMIN_NO_SRP_AUTH setting. With this authentication flow, Cognito receives the password in the request instead of using the SRP (Secure Remote Password protocol) protocol to verify passwords.    ALLOW_CUSTOM_AUTH: Enable Lambda trigger based authentication.    ALLOW_USER_PASSWORD_AUTH: Enable user password-based authentication. In this flow, Cognito receives the password in the request instead of using the SRP protocol to verify passwords.    ALLOW_USER_SRP_AUTH: Enable SRP based authentication.    ALLOW_REFRESH_TOKEN_AUTH: Enable authflow to refresh tokens.
    */
-  ExplicitAuthFlows?: ExplicitAuthFlowsListType;
+  ExplicitAuthFlows?: ExplicitAuthFlowsType[];
   /**
    * A list of provider names for the identity providers that are supported on this client.
    */
@@ -71,7 +72,7 @@ export interface AppClient {
   /**
    * The allowed OAuth flows. Set to code to initiate a code grant flow, which provides an authorization code as the response. This code can be exchanged for access tokens with the token endpoint. Set to implicit to specify that the client should get the access token (and, optionally, ID token, based on scopes) directly. Set to client_credentials to specify that the client should get the access token (and, optionally, ID token, based on scopes) from the token endpoint using a combination of client and client_secret.
    */
-  AllowedOAuthFlows?: OAuthFlowsType;
+  AllowedOAuthFlows?: OAuthFlowType[];
   /**
    * The allowed OAuth scopes. Possible values provided by OAuth are: phone, email, openid, and profile. Possible values provided by Amazon Web Services are: aws.cognito.signin.user.admin. Custom scopes created in Resource Servers are also supported.
    */
@@ -92,7 +93,41 @@ export interface AppClient {
    * Indicates whether token revocation is enabled for the user pool client. When you create a new user pool client, token revocation is enabled by default. For more information about revoking tokens, see RevokeToken.
    */
   EnableTokenRevocation?: boolean;
+  /**
+   * Every active secret, after AddUserPoolClientSecret first runs. Until then the only secret is
+   * ClientSecret. Write it through withClientSecrets, which keeps ClientSecret in step.
+   */
+  _clientSecrets?: Required<ClientSecretDescriptorType>[];
 }
+
+/** The app client's active secrets: up to two, so a secret can be rotated. */
+export const clientSecrets = (
+  appClient: AppClient,
+): Required<ClientSecretDescriptorType>[] =>
+  appClient._clientSecrets ??
+  (appClient.ClientSecret
+    ? [
+        {
+          ClientSecretId: clientSecretId(appClient, appClient.CreationDate),
+          ClientSecretValue: appClient.ClientSecret,
+          ClientSecretCreateDate: appClient.CreationDate,
+        },
+      ]
+    : []);
+
+/** Sets the app client's active secrets. ClientSecret is always the first of them. */
+export const withClientSecrets = (
+  appClient: AppClient,
+  secrets: Required<ClientSecretDescriptorType>[],
+): AppClient => ({
+  ...appClient,
+  ClientSecret: secrets[0]?.ClientSecretValue,
+  _clientSecrets: secrets,
+});
+
+/** AWS formats a secret id as <client-id>--<epoch-create-time>. */
+export const clientSecretId = (appClient: AppClient, created: Date) =>
+  `${appClient.ClientId}--${created.getTime()}`;
 
 const generator = createTranslator("0123456789abcdefghijklmnopqrstuvwxyz");
 

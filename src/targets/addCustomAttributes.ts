@@ -1,7 +1,7 @@
 import type {
   AddCustomAttributesRequest,
   AddCustomAttributesResponse,
-} from "aws-sdk/clients/cognitoidentityserviceprovider";
+} from "@aws-sdk/client-cognito-identity-provider";
 import { InvalidParameterError } from "../errors";
 import type { Services } from "../services";
 import type { Target } from "./Target";
@@ -38,7 +38,7 @@ export const AddCustomAttributes =
           }
 
           return {
-            AttributeDataType: "String",
+            AttributeDataType: "String" as const,
             DeveloperOnlyAttribute: false,
             Mutable: true,
             Required: false,

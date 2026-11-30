@@ -1,7 +1,7 @@
 import type {
   AdminUpdateUserAttributesRequest,
   AdminUpdateUserAttributesResponse,
-} from "aws-sdk/clients/cognitoidentityserviceprovider";
+} from "@aws-sdk/client-cognito-identity-provider";
 import {
   AliasExistsError,
   InvalidParameterError,
@@ -92,7 +92,7 @@ export const AdminUpdateUserAttributes =
     );
 
     // email / phone_number double as sign-in names, so another user must not hold the new value
-    const signInAttributes = [
+    const signInAttributes: string[] = [
       ...(userPool.options.UsernameAttributes ?? []),
       ...(userPool.options.AliasAttributes ?? []),
     ];

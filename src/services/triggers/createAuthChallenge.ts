@@ -1,5 +1,5 @@
+import type { AttributeType } from "@aws-sdk/client-cognito-identity-provider";
 import type { CreateAuthChallengeTriggerEvent } from "aws-lambda";
-import type { AttributeListType } from "aws-sdk/clients/cognitoidentityserviceprovider";
 import type { Lambda } from "../lambda";
 import { attributesToRecord } from "../userPoolService";
 import type { Trigger } from "./trigger";
@@ -10,7 +10,7 @@ export type CreateAuthChallengeTriggerResponse =
 export type CreateAuthChallengeTrigger = Trigger<
   {
     clientId: string;
-    userAttributes: AttributeListType;
+    userAttributes: AttributeType[];
     username: string;
     userPoolId: string;
     challengeName: string;

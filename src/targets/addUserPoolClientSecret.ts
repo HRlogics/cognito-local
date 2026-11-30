@@ -1,16 +1,20 @@
 import * as crypto from "node:crypto";
-import { ResourceNotFoundError } from "../errors";
+import type {
+  AddUserPoolClientSecretRequest,
+  AddUserPoolClientSecretResponse,
+} from "@aws-sdk/client-cognito-identity-provider";
+import {
+  InvalidParameterError,
+  LimitExceededError,
+  ResourceNotFoundError,
+} from "../errors";
 import type { Services } from "../services";
+import {
+  clientSecretId,
+  clientSecrets,
+  withClientSecrets,
+} from "../services/appClient";
 import type { Target } from "./Target";
-
-interface AddUserPoolClientSecretRequest {
-  UserPoolId: string;
-  ClientId: string;
-}
-interface AddUserPoolClientSecretResponse {
-  ClientSecret?: string;
-  ClientId?: string;
-}
 
 export type AddUserPoolClientSecretTarget = Target<
   AddUserPoolClientSecretRequest,
@@ -18,7 +22,10 @@ export type AddUserPoolClientSecretTarget = Target<
 >;
 
 export const AddUserPoolClientSecret =
-  ({ cognito }: Pick<Services, "cognito">): AddUserPoolClientSecretTarget =>
+  ({
+    clock,
+    cognito,
+  }: Pick<Services, "clock" | "cognito">): AddUserPoolClientSecretTarget =>
   async (ctx, req) => {
     const userPool = await cognito.getUserPool(ctx, req.UserPoolId);
     const appClient = await cognito.getAppClient(ctx, req.ClientId);
@@ -26,15 +33,34 @@ export const AddUserPoolClientSecret =
       throw new ResourceNotFoundError("App client not found");
     }
 
-    const secret = crypto.randomBytes(32).toString("base64");
+    const secrets = clientSecrets(appClient);
+    if (!secrets.length) {
+      throw new InvalidParameterError(
+        "Client secrets can only be added to a confidential app client.",
+      );
+    }
+    if (secrets.length >= 2) {
+      throw new LimitExceededError(
+        "An app client can have at most 2 client secrets.",
+      );
+    }
 
-    await userPool.saveAppClient(ctx, {
-      ...appClient,
-      ClientSecret: secret,
-    });
+    const now = clock.get();
+    const secret = {
+      ClientSecretId: clientSecretId(appClient, now),
+      ClientSecretValue:
+        req.ClientSecret ?? crypto.randomBytes(32).toString("base64"),
+      ClientSecretCreateDate: now,
+    };
 
+    await userPool.saveAppClient(
+      ctx,
+      withClientSecrets(appClient, [...secrets, secret]),
+    );
+
+    // AWS returns the value only for a secret it generated
+    const { ClientSecretValue, ...descriptor } = secret;
     return {
-      ClientSecret: secret,
-      ClientId: req.ClientId,
+      ClientSecretDescriptor: req.ClientSecret ? descriptor : secret,
     };
   };

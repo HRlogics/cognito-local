@@ -1,20 +1,13 @@
+import type {
+  ListWebAuthnCredentialsRequest,
+  ListWebAuthnCredentialsResponse,
+} from "@aws-sdk/client-cognito-identity-provider";
 import jwt from "jsonwebtoken";
 import { InvalidParameterError, UserNotFoundError } from "../errors";
 import type { Services } from "../services";
 import { paginate } from "../services/pagination";
 import type { Token } from "../services/tokenGenerator";
-import type { WebAuthnCredential } from "../services/userPoolService";
 import type { Target } from "./Target";
-
-interface ListWebAuthnCredentialsRequest {
-  AccessToken: string;
-  NextToken?: string;
-  MaxResults?: number;
-}
-interface ListWebAuthnCredentialsResponse {
-  Credentials?: WebAuthnCredential[];
-  NextToken?: string;
-}
 
 export type ListWebAuthnCredentialsTarget = Target<
   ListWebAuthnCredentialsRequest,

@@ -16,11 +16,9 @@ describe(
       it("creates a user pool with only the required parameters", async () => {
         const client = Cognito();
 
-        const result = await client
-          .createUserPool({
-            PoolName: "test",
-          })
-          .promise();
+        const result = await client.createUserPool({
+          PoolName: "test",
+        });
 
         expect(result).toEqual({
           UserPool: {

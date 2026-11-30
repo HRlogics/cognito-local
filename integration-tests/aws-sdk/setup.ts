@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import type http from "node:http";
 import { promisify } from "node:util";
-import * as AWS from "aws-sdk";
+import { CognitoIdentityProvider } from "@aws-sdk/client-cognito-identity-provider";
 import type { Logger } from "pino";
 import { afterEach, beforeEach, vi } from "vitest";
 import { createServer } from "../../src";
@@ -29,7 +29,7 @@ const rm = promisify(fs.rm);
 export const withCognitoSdk =
   (
     fn: (
-      cognito: () => AWS.CognitoIdentityServiceProvider,
+      cognito: () => CognitoIdentityProvider,
       services: {
         readonly dataStoreFactory: () => DataStoreFactory;
         readonly messageDelivery: () => FakeMessageDeliveryService;
@@ -44,7 +44,7 @@ export const withCognitoSdk =
   () => {
     let dataDirectory: string;
     let httpServer: http.Server;
-    let cognitoSdk: AWS.CognitoIdentityServiceProvider;
+    let cognitoSdk: CognitoIdentityProvider;
     let dataStoreFactory: DataStoreFactory;
     let fakeMessageDeliveryService: FakeMessageDeliveryService;
     let baseUrl: string;
@@ -109,7 +109,7 @@ export const withCognitoSdk =
 
       baseUrl = `http://${url}`;
 
-      cognitoSdk = new AWS.CognitoIdentityServiceProvider({
+      cognitoSdk = new CognitoIdentityProvider({
         credentials: {
           accessKeyId: "local",
           secretAccessKey: "local",
@@ -117,6 +117,15 @@ export const withCognitoSdk =
         region: "local",
         endpoint: `http://${url}`,
       });
+      // v3 adds $metadata to every response; drop it so toEqual assertions stay as in v2
+      cognitoSdk.middlewareStack.add(
+        (next) => async (args) => {
+          const res = await next(args);
+          delete (res.output as { $metadata?: unknown }).$metadata;
+          return res;
+        },
+        { step: "initialize" },
+      );
     });
 
     fn(() => cognitoSdk, {
