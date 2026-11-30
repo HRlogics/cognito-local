@@ -33,6 +33,15 @@ createDefaultServer(logger)
     const proto = server instanceof https.Server ? "https" : "http";
 
     logger.info(`Cognito Local running on ${proto}://${url}`);
+
+    // As PID 1 in a container, node ignores SIGTERM/SIGINT unless they have a handler.
+    // close() lets in-flight requests finish their async data-store writes before exit.
+    for (const signal of ["SIGTERM", "SIGINT"] as const) {
+      process.once(signal, () => {
+        logger.info(`${signal} received, shutting down`);
+        server.close(() => process.exit(0));
+      });
+    }
   })
   .catch((err) => {
     logger.error(err);
