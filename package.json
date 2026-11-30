@@ -46,7 +46,6 @@
     "@aws-sdk/client-cognito-identity-provider": "^3.1181.0",
     "@aws-sdk/client-kms": "^3.1181.0",
     "@aws-sdk/client-lambda": "^3.1181.0",
-    "aws-sdk": "^2.1693.0",
     "body-parser": "^2.4.0",
     "boxen": "^9.0.0",
     "cors": "^2.8.6",

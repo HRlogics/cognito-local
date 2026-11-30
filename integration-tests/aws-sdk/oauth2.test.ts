@@ -43,38 +43,32 @@ describe(
     it("completes the full PKCE flow and returns valid tokens", async () => {
       const client = Cognito();
 
-      const pool = await client.createUserPool({ PoolName: "test" }).promise();
+      const pool = await client.createUserPool({ PoolName: "test" });
       const userPoolId = pool.UserPool!.Id!;
 
-      const upc = await client
-        .createUserPoolClient({
-          UserPoolId: userPoolId,
-          ClientName: "test",
-          AllowedOAuthFlows: ["code"],
-          AllowedOAuthScopes: ["openid", "email", "profile"],
-          CallbackURLs: ["http://localhost:9876"],
-        })
-        .promise();
+      const upc = await client.createUserPoolClient({
+        UserPoolId: userPoolId,
+        ClientName: "test",
+        AllowedOAuthFlows: ["code"],
+        AllowedOAuthScopes: ["openid", "email", "profile"],
+        CallbackURLs: ["http://localhost:9876"],
+      });
       const clientId = upc.UserPoolClient!.ClientId!;
 
-      await client
-        .adminCreateUser({
-          UserPoolId: userPoolId,
-          Username: "testuser",
-          TemporaryPassword: "Temp1234!",
-          UserAttributes: [{ Name: "email", Value: "test@example.com" }],
-          MessageAction: "SUPPRESS",
-        })
-        .promise();
+      await client.adminCreateUser({
+        UserPoolId: userPoolId,
+        Username: "testuser",
+        TemporaryPassword: "Temp1234!",
+        UserAttributes: [{ Name: "email", Value: "test@example.com" }],
+        MessageAction: "SUPPRESS",
+      });
 
-      await client
-        .adminSetUserPassword({
-          UserPoolId: userPoolId,
-          Username: "testuser",
-          Password: "Password1!",
-          Permanent: true,
-        })
-        .promise();
+      await client.adminSetUserPassword({
+        UserPoolId: userPoolId,
+        Username: "testuser",
+        Password: "Password1!",
+        Permanent: true,
+      });
 
       const verifier = "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk";
       const challenge = pkceChallenge(verifier);
@@ -140,36 +134,30 @@ describe(
     it("returns the login form again with an error message on wrong password", async () => {
       const client = Cognito();
 
-      const pool = await client.createUserPool({ PoolName: "test" }).promise();
+      const pool = await client.createUserPool({ PoolName: "test" });
       const userPoolId = pool.UserPool!.Id!;
 
-      const upc = await client
-        .createUserPoolClient({
-          UserPoolId: userPoolId,
-          ClientName: "test",
-          AllowedOAuthFlows: ["code"],
-          AllowedOAuthScopes: ["openid"],
-          CallbackURLs: ["http://localhost:9876"],
-        })
-        .promise();
+      const upc = await client.createUserPoolClient({
+        UserPoolId: userPoolId,
+        ClientName: "test",
+        AllowedOAuthFlows: ["code"],
+        AllowedOAuthScopes: ["openid"],
+        CallbackURLs: ["http://localhost:9876"],
+      });
       const clientId = upc.UserPoolClient!.ClientId!;
 
-      await client
-        .adminCreateUser({
-          UserPoolId: userPoolId,
-          Username: "testuser",
-          TemporaryPassword: "Temp1234!",
-          MessageAction: "SUPPRESS",
-        })
-        .promise();
-      await client
-        .adminSetUserPassword({
-          UserPoolId: userPoolId,
-          Username: "testuser",
-          Password: "Password1!",
-          Permanent: true,
-        })
-        .promise();
+      await client.adminCreateUser({
+        UserPoolId: userPoolId,
+        Username: "testuser",
+        TemporaryPassword: "Temp1234!",
+        MessageAction: "SUPPRESS",
+      });
+      await client.adminSetUserPassword({
+        UserPoolId: userPoolId,
+        Username: "testuser",
+        Password: "Password1!",
+        Permanent: true,
+      });
 
       const verifier = "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk";
       const challenge = pkceChallenge(verifier);
@@ -194,36 +182,30 @@ describe(
     it("rejects an authorization code used twice", async () => {
       const client = Cognito();
 
-      const pool = await client.createUserPool({ PoolName: "test" }).promise();
+      const pool = await client.createUserPool({ PoolName: "test" });
       const userPoolId = pool.UserPool!.Id!;
 
-      const upc = await client
-        .createUserPoolClient({
-          UserPoolId: userPoolId,
-          ClientName: "test",
-          AllowedOAuthFlows: ["code"],
-          AllowedOAuthScopes: ["openid"],
-          CallbackURLs: ["http://localhost:9876"],
-        })
-        .promise();
+      const upc = await client.createUserPoolClient({
+        UserPoolId: userPoolId,
+        ClientName: "test",
+        AllowedOAuthFlows: ["code"],
+        AllowedOAuthScopes: ["openid"],
+        CallbackURLs: ["http://localhost:9876"],
+      });
       const clientId = upc.UserPoolClient!.ClientId!;
 
-      await client
-        .adminCreateUser({
-          UserPoolId: userPoolId,
-          Username: "testuser",
-          TemporaryPassword: "Temp1234!",
-          MessageAction: "SUPPRESS",
-        })
-        .promise();
-      await client
-        .adminSetUserPassword({
-          UserPoolId: userPoolId,
-          Username: "testuser",
-          Password: "Password1!",
-          Permanent: true,
-        })
-        .promise();
+      await client.adminCreateUser({
+        UserPoolId: userPoolId,
+        Username: "testuser",
+        TemporaryPassword: "Temp1234!",
+        MessageAction: "SUPPRESS",
+      });
+      await client.adminSetUserPassword({
+        UserPoolId: userPoolId,
+        Username: "testuser",
+        Password: "Password1!",
+        Permanent: true,
+      });
 
       const verifier = "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk";
       const challenge = pkceChallenge(verifier);
@@ -263,36 +245,30 @@ describe(
     it("exchanges a refresh token for new access and id tokens", async () => {
       const client = Cognito();
 
-      const pool = await client.createUserPool({ PoolName: "test" }).promise();
+      const pool = await client.createUserPool({ PoolName: "test" });
       const userPoolId = pool.UserPool!.Id!;
 
-      const upc = await client
-        .createUserPoolClient({
-          UserPoolId: userPoolId,
-          ClientName: "test",
-          AllowedOAuthFlows: ["code"],
-          AllowedOAuthScopes: ["openid"],
-          CallbackURLs: ["http://localhost:9876"],
-        })
-        .promise();
+      const upc = await client.createUserPoolClient({
+        UserPoolId: userPoolId,
+        ClientName: "test",
+        AllowedOAuthFlows: ["code"],
+        AllowedOAuthScopes: ["openid"],
+        CallbackURLs: ["http://localhost:9876"],
+      });
       const clientId = upc.UserPoolClient!.ClientId!;
 
-      await client
-        .adminCreateUser({
-          UserPoolId: userPoolId,
-          Username: "testuser",
-          TemporaryPassword: "Temp1234!",
-          MessageAction: "SUPPRESS",
-        })
-        .promise();
-      await client
-        .adminSetUserPassword({
-          UserPoolId: userPoolId,
-          Username: "testuser",
-          Password: "Password1!",
-          Permanent: true,
-        })
-        .promise();
+      await client.adminCreateUser({
+        UserPoolId: userPoolId,
+        Username: "testuser",
+        TemporaryPassword: "Temp1234!",
+        MessageAction: "SUPPRESS",
+      });
+      await client.adminSetUserPassword({
+        UserPoolId: userPoolId,
+        Username: "testuser",
+        Password: "Password1!",
+        Permanent: true,
+      });
 
       const verifier = "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk";
       const challenge = pkceChallenge(verifier);
@@ -341,18 +317,16 @@ describe(
     it("rejects a request with an unregistered redirect_uri", async () => {
       const client = Cognito();
 
-      const pool = await client.createUserPool({ PoolName: "test" }).promise();
+      const pool = await client.createUserPool({ PoolName: "test" });
       const userPoolId = pool.UserPool!.Id!;
 
-      const upc = await client
-        .createUserPoolClient({
-          UserPoolId: userPoolId,
-          ClientName: "test",
-          AllowedOAuthFlows: ["code"],
-          AllowedOAuthScopes: ["openid"],
-          CallbackURLs: ["http://localhost:9876"],
-        })
-        .promise();
+      const upc = await client.createUserPoolClient({
+        UserPoolId: userPoolId,
+        ClientName: "test",
+        AllowedOAuthFlows: ["code"],
+        AllowedOAuthScopes: ["openid"],
+        CallbackURLs: ["http://localhost:9876"],
+      });
       const clientId = upc.UserPoolClient!.ClientId!;
 
       const res = await getForm(serverUrl(), {

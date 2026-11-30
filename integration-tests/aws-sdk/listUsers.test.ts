@@ -9,26 +9,20 @@ describe(
       it("lists users", async () => {
         const client = Cognito();
 
-        const pool = await client
-          .createUserPool({
-            PoolName: "test",
-          })
-          .promise();
+        const pool = await client.createUserPool({
+          PoolName: "test",
+        });
         const userPoolId = pool.UserPool?.Id!;
 
-        const createUserResult = await client
-          .adminCreateUser({
-            UserAttributes: [{ Name: "phone_number", Value: "+61400000000" }],
-            Username: "abc",
-            UserPoolId: userPoolId,
-          })
-          .promise();
+        const createUserResult = await client.adminCreateUser({
+          UserAttributes: [{ Name: "phone_number", Value: "+61400000000" }],
+          Username: "abc",
+          UserPoolId: userPoolId,
+        });
 
-        const result = await client
-          .listUsers({
-            UserPoolId: userPoolId,
-          })
-          .promise();
+        const result = await client.listUsers({
+          UserPoolId: userPoolId,
+        });
 
         expect(result).toEqual({
           Users: [
@@ -47,35 +41,27 @@ describe(
       it("filters users", async () => {
         const client = Cognito();
 
-        const pool = await client
-          .createUserPool({
-            PoolName: "test",
-          })
-          .promise();
+        const pool = await client.createUserPool({
+          PoolName: "test",
+        });
         const userPoolId = pool.UserPool?.Id!;
 
-        await client
-          .adminCreateUser({
-            UserAttributes: [{ Name: "phone_number", Value: "+61400000000" }],
-            Username: "abc1",
-            UserPoolId: userPoolId,
-          })
-          .promise();
+        await client.adminCreateUser({
+          UserAttributes: [{ Name: "phone_number", Value: "+61400000000" }],
+          Username: "abc1",
+          UserPoolId: userPoolId,
+        });
 
-        const createUserResult2 = await client
-          .adminCreateUser({
-            UserAttributes: [{ Name: "phone_number", Value: "+61500000000" }],
-            Username: "abc2",
-            UserPoolId: userPoolId,
-          })
-          .promise();
+        const createUserResult2 = await client.adminCreateUser({
+          UserAttributes: [{ Name: "phone_number", Value: "+61500000000" }],
+          Username: "abc2",
+          UserPoolId: userPoolId,
+        });
 
-        const result = await client
-          .listUsers({
-            UserPoolId: userPoolId,
-            Filter: 'phone_number ^= "+615"',
-          })
-          .promise();
+        const result = await client.listUsers({
+          UserPoolId: userPoolId,
+          Filter: 'phone_number ^= "+615"',
+        });
 
         expect(result).toEqual({
           Users: [
@@ -95,18 +81,14 @@ describe(
       it("handles no users", async () => {
         const client = Cognito();
 
-        const pool = await client
-          .createUserPool({
-            PoolName: "test",
-          })
-          .promise();
+        const pool = await client.createUserPool({
+          PoolName: "test",
+        });
         const userPoolId = pool.UserPool?.Id!;
 
-        const result = await client
-          .listUsers({
-            UserPoolId: userPoolId,
-          })
-          .promise();
+        const result = await client.listUsers({
+          UserPoolId: userPoolId,
+        });
 
         expect(result).toEqual({
           Users: [],
@@ -118,27 +100,21 @@ describe(
       it("lists users", async () => {
         const client = Cognito();
 
-        const pool = await client
-          .createUserPool({
-            PoolName: "test",
-            UsernameAttributes: ["email"],
-          })
-          .promise();
+        const pool = await client.createUserPool({
+          PoolName: "test",
+          UsernameAttributes: ["email"],
+        });
         const userPoolId = pool.UserPool?.Id!;
 
-        const createUserResult = await client
-          .adminCreateUser({
-            UserAttributes: [{ Name: "phone_number", Value: "+61400000000" }],
-            Username: "example@example.com",
-            UserPoolId: userPoolId,
-          })
-          .promise();
+        const createUserResult = await client.adminCreateUser({
+          UserAttributes: [{ Name: "phone_number", Value: "+61400000000" }],
+          Username: "example@example.com",
+          UserPoolId: userPoolId,
+        });
 
-        const result = await client
-          .listUsers({
-            UserPoolId: userPoolId,
-          })
-          .promise();
+        const result = await client.listUsers({
+          UserPoolId: userPoolId,
+        });
 
         expect(result).toEqual({
           Users: [

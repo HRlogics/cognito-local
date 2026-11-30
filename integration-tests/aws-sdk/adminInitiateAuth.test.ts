@@ -10,34 +10,28 @@ describe(
     it("throws for missing user", async () => {
       const client = Cognito();
 
-      const pool = await client
-        .createUserPool({
-          PoolName: "test",
-        })
-        .promise();
+      const pool = await client.createUserPool({
+        PoolName: "test",
+      });
       const userPoolId = pool.UserPool?.Id!;
 
-      const upc = await client
-        .createUserPoolClient({
-          UserPoolId: userPoolId,
-          ClientName: "test",
-        })
-        .promise();
+      const upc = await client.createUserPoolClient({
+        UserPoolId: userPoolId,
+        ClientName: "test",
+      });
 
       await expect(
-        client
-          .adminInitiateAuth({
-            UserPoolId: userPoolId,
-            ClientId: upc.UserPoolClient?.ClientId!,
-            AuthFlow: "ADMIN_USER_PASSWORD_AUTH",
-            AuthParameters: {
-              USERNAME: "example@example.com",
-              PASSWORD: "def",
-            },
-          })
-          .promise(),
+        client.adminInitiateAuth({
+          UserPoolId: userPoolId,
+          ClientId: upc.UserPoolClient?.ClientId!,
+          AuthFlow: "ADMIN_USER_PASSWORD_AUTH",
+          AuthParameters: {
+            USERNAME: "example@example.com",
+            PASSWORD: "def",
+          },
+        }),
       ).rejects.toMatchObject({
-        code: "UserNotFoundException",
+        name: "UserNotFoundException",
         message: "User does not exist.",
       });
     });
@@ -45,41 +39,33 @@ describe(
     it("handles users with UNCONFIRMED status", async () => {
       const client = Cognito();
 
-      const pool = await client
-        .createUserPool({
-          PoolName: "test",
-        })
-        .promise();
+      const pool = await client.createUserPool({
+        PoolName: "test",
+      });
       const userPoolId = pool.UserPool?.Id!;
 
-      const upc = await client
-        .createUserPoolClient({
-          UserPoolId: userPoolId,
-          ClientName: "test",
-        })
-        .promise();
+      const upc = await client.createUserPoolClient({
+        UserPoolId: userPoolId,
+        ClientName: "test",
+      });
 
-      await client
-        .signUp({
-          ClientId: upc.UserPoolClient?.ClientId!,
-          Password: "def",
-          UserAttributes: [{ Name: "email", Value: "example@example.com" }],
-          Username: "abc",
-        })
-        .promise();
+      await client.signUp({
+        ClientId: upc.UserPoolClient?.ClientId!,
+        Password: "def",
+        UserAttributes: [{ Name: "email", Value: "example@example.com" }],
+        Username: "abc",
+      });
 
       await expect(
-        client
-          .adminInitiateAuth({
-            UserPoolId: userPoolId,
-            ClientId: upc.UserPoolClient?.ClientId!,
-            AuthFlow: "ADMIN_USER_PASSWORD_AUTH",
-            AuthParameters: {
-              USERNAME: "abc",
-              PASSWORD: "def",
-            },
-          })
-          .promise(),
+        client.adminInitiateAuth({
+          UserPoolId: userPoolId,
+          ClientId: upc.UserPoolClient?.ClientId!,
+          AuthFlow: "ADMIN_USER_PASSWORD_AUTH",
+          AuthParameters: {
+            USERNAME: "abc",
+            PASSWORD: "def",
+          },
+        }),
       ).rejects.toMatchObject({
         name: "UserNotConfirmedException",
         message: "User is not confirmed.",
@@ -88,65 +74,55 @@ describe(
 
     it("completes NEW_PASSWORD_REQUIRED with a working refresh token and the new password", async () => {
       const client = Cognito();
-      const userPoolId = (
-        await client.createUserPool({ PoolName: "test" }).promise()
-      ).UserPool?.Id!;
+      const userPoolId = (await client.createUserPool({ PoolName: "test" }))
+        .UserPool?.Id!;
       const clientId = (
-        await client
-          .createUserPoolClient({ UserPoolId: userPoolId, ClientName: "test" })
-          .promise()
+        await client.createUserPoolClient({
+          UserPoolId: userPoolId,
+          ClientName: "test",
+        })
       ).UserPoolClient?.ClientId!;
-      await client
-        .adminCreateUser({
-          MessageAction: "SUPPRESS",
-          TemporaryPassword: "temp",
-          Username: "abc",
-          UserPoolId: userPoolId,
-        })
-        .promise();
+      await client.adminCreateUser({
+        MessageAction: "SUPPRESS",
+        TemporaryPassword: "temp",
+        Username: "abc",
+        UserPoolId: userPoolId,
+      });
 
-      const challenge = await client
-        .adminInitiateAuth({
-          AuthFlow: "ADMIN_USER_PASSWORD_AUTH",
-          AuthParameters: { USERNAME: "abc", PASSWORD: "temp" },
-          ClientId: clientId,
-          UserPoolId: userPoolId,
-        })
-        .promise();
+      const challenge = await client.adminInitiateAuth({
+        AuthFlow: "ADMIN_USER_PASSWORD_AUTH",
+        AuthParameters: { USERNAME: "abc", PASSWORD: "temp" },
+        ClientId: clientId,
+        UserPoolId: userPoolId,
+      });
       expect(challenge.ChallengeName).toEqual("NEW_PASSWORD_REQUIRED");
 
-      const done = await client
-        .adminRespondToAuthChallenge({
-          ChallengeName: "NEW_PASSWORD_REQUIRED",
-          ChallengeResponses: { USERNAME: "abc", NEW_PASSWORD: "new-pass" },
-          ClientId: clientId,
-          Session: challenge.Session,
-          UserPoolId: userPoolId,
-        })
-        .promise();
+      const done = await client.adminRespondToAuthChallenge({
+        ChallengeName: "NEW_PASSWORD_REQUIRED",
+        ChallengeResponses: { USERNAME: "abc", NEW_PASSWORD: "new-pass" },
+        ClientId: clientId,
+        Session: challenge.Session,
+        UserPoolId: userPoolId,
+      });
 
-      const refreshed = await client
-        .adminInitiateAuth({
-          AuthFlow: "REFRESH_TOKEN_AUTH",
-          AuthParameters: {
-            REFRESH_TOKEN: done.AuthenticationResult?.RefreshToken!,
-          },
-          ClientId: clientId,
-          UserPoolId: userPoolId,
-        })
-        .promise();
+      const refreshed = await client.adminInitiateAuth({
+        AuthFlow: "REFRESH_TOKEN_AUTH",
+        AuthParameters: {
+          REFRESH_TOKEN: done.AuthenticationResult?.RefreshToken!,
+        },
+        ClientId: clientId,
+        UserPoolId: userPoolId,
+      });
       expect(refreshed.AuthenticationResult?.AccessToken).toEqual(
         expect.any(String),
       );
 
-      const again = await client
-        .adminInitiateAuth({
-          AuthFlow: "ADMIN_USER_PASSWORD_AUTH",
-          AuthParameters: { USERNAME: "abc", PASSWORD: "new-pass" },
-          ClientId: clientId,
-          UserPoolId: userPoolId,
-        })
-        .promise();
+      const again = await client.adminInitiateAuth({
+        AuthFlow: "ADMIN_USER_PASSWORD_AUTH",
+        AuthParameters: { USERNAME: "abc", PASSWORD: "new-pass" },
+        ClientId: clientId,
+        UserPoolId: userPoolId,
+      });
       expect(again.AuthenticationResult?.AccessToken).toEqual(
         expect.any(String),
       );
@@ -155,56 +131,46 @@ describe(
     it("can authenticate users with ADMIN_USER_PASSWORD_AUTH auth flow", async () => {
       const client = Cognito();
 
-      const pool = await client
-        .createUserPool({
-          PoolName: "test",
-        })
-        .promise();
+      const pool = await client.createUserPool({
+        PoolName: "test",
+      });
       const userPoolId = pool.UserPool?.Id!;
 
-      const upc = await client
-        .createUserPoolClient({
-          UserPoolId: userPoolId,
-          ClientName: "test",
-        })
-        .promise();
+      const upc = await client.createUserPoolClient({
+        UserPoolId: userPoolId,
+        ClientName: "test",
+      });
 
-      const createUserResponse = await client
-        .adminCreateUser({
-          DesiredDeliveryMediums: ["EMAIL"],
-          TemporaryPassword: "def",
-          UserAttributes: [
-            { Name: "email", Value: "example@example.com" },
-            { Name: "email_verified", Value: "true" },
-          ],
-          Username: "abc",
-          UserPoolId: userPoolId,
-        })
-        .promise();
-      await client
-        .adminSetUserPassword({
-          Password: "def",
-          Permanent: true,
-          Username: "abc",
-          UserPoolId: userPoolId,
-        })
-        .promise();
+      const createUserResponse = await client.adminCreateUser({
+        DesiredDeliveryMediums: ["EMAIL"],
+        TemporaryPassword: "def",
+        UserAttributes: [
+          { Name: "email", Value: "example@example.com" },
+          { Name: "email_verified", Value: "true" },
+        ],
+        Username: "abc",
+        UserPoolId: userPoolId,
+      });
+      await client.adminSetUserPassword({
+        Password: "def",
+        Permanent: true,
+        Username: "abc",
+        UserPoolId: userPoolId,
+      });
       const userSub = attributeValue(
         "sub",
         createUserResponse.User?.Attributes,
       );
 
-      const response = await client
-        .adminInitiateAuth({
-          UserPoolId: userPoolId,
-          ClientId: upc.UserPoolClient?.ClientId!,
-          AuthFlow: "ADMIN_USER_PASSWORD_AUTH",
-          AuthParameters: {
-            USERNAME: "abc",
-            PASSWORD: "def",
-          },
-        })
-        .promise();
+      const response = await client.adminInitiateAuth({
+        UserPoolId: userPoolId,
+        ClientId: upc.UserPoolClient?.ClientId!,
+        AuthFlow: "ADMIN_USER_PASSWORD_AUTH",
+        AuthParameters: {
+          USERNAME: "abc",
+          PASSWORD: "def",
+        },
+      });
 
       expect(
         jwt.decode(response.AuthenticationResult?.AccessToken as string),
@@ -254,68 +220,56 @@ describe(
     it("can authenticate users with REFRESH_TOKEN_AUTH auth flow", async () => {
       const client = Cognito();
 
-      const pool = await client
-        .createUserPool({
-          PoolName: "test",
-        })
-        .promise();
+      const pool = await client.createUserPool({
+        PoolName: "test",
+      });
       const userPoolId = pool.UserPool?.Id!;
 
-      const upc = await client
-        .createUserPoolClient({
-          UserPoolId: userPoolId,
-          ClientName: "test",
-        })
-        .promise();
+      const upc = await client.createUserPoolClient({
+        UserPoolId: userPoolId,
+        ClientName: "test",
+      });
 
-      const createUserResponse = await client
-        .adminCreateUser({
-          DesiredDeliveryMediums: ["EMAIL"],
-          TemporaryPassword: "def",
-          UserAttributes: [
-            { Name: "email", Value: "example@example.com" },
-            { Name: "email_verified", Value: "true" },
-          ],
-          Username: "abc",
-          UserPoolId: userPoolId,
-        })
-        .promise();
-      await client
-        .adminSetUserPassword({
-          Password: "def",
-          Permanent: true,
-          Username: "abc",
-          UserPoolId: userPoolId,
-        })
-        .promise();
+      const createUserResponse = await client.adminCreateUser({
+        DesiredDeliveryMediums: ["EMAIL"],
+        TemporaryPassword: "def",
+        UserAttributes: [
+          { Name: "email", Value: "example@example.com" },
+          { Name: "email_verified", Value: "true" },
+        ],
+        Username: "abc",
+        UserPoolId: userPoolId,
+      });
+      await client.adminSetUserPassword({
+        Password: "def",
+        Permanent: true,
+        Username: "abc",
+        UserPoolId: userPoolId,
+      });
       const userSub = attributeValue(
         "sub",
         createUserResponse.User?.Attributes,
       );
 
-      const initialLoginResponse = await client
-        .adminInitiateAuth({
-          UserPoolId: userPoolId,
-          ClientId: upc.UserPoolClient?.ClientId!,
-          AuthFlow: "ADMIN_USER_PASSWORD_AUTH",
-          AuthParameters: {
-            USERNAME: "abc",
-            PASSWORD: "def",
-          },
-        })
-        .promise();
+      const initialLoginResponse = await client.adminInitiateAuth({
+        UserPoolId: userPoolId,
+        ClientId: upc.UserPoolClient?.ClientId!,
+        AuthFlow: "ADMIN_USER_PASSWORD_AUTH",
+        AuthParameters: {
+          USERNAME: "abc",
+          PASSWORD: "def",
+        },
+      });
 
-      const refreshTokenLoginResponse = await client
-        .adminInitiateAuth({
-          UserPoolId: userPoolId,
-          ClientId: upc.UserPoolClient?.ClientId!,
-          AuthFlow: "REFRESH_TOKEN_AUTH",
-          AuthParameters: {
-            REFRESH_TOKEN: initialLoginResponse.AuthenticationResult
-              ?.RefreshToken as string,
-          },
-        })
-        .promise();
+      const refreshTokenLoginResponse = await client.adminInitiateAuth({
+        UserPoolId: userPoolId,
+        ClientId: upc.UserPoolClient?.ClientId!,
+        AuthFlow: "REFRESH_TOKEN_AUTH",
+        AuthParameters: {
+          REFRESH_TOKEN: initialLoginResponse.AuthenticationResult
+            ?.RefreshToken as string,
+        },
+      });
 
       expect(
         jwt.decode(

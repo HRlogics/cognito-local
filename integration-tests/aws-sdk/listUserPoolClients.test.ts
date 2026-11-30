@@ -7,25 +7,19 @@ describe(
     it("can list app clients", async () => {
       const client = Cognito();
 
-      const pool = await client
-        .createUserPool({
-          PoolName: "test",
-        })
-        .promise();
+      const pool = await client.createUserPool({
+        PoolName: "test",
+      });
       const userPoolId = pool.UserPool?.Id!;
 
-      const result = await client
-        .createUserPoolClient({
-          ClientName: "test",
-          UserPoolId: userPoolId,
-        })
-        .promise();
+      const result = await client.createUserPoolClient({
+        ClientName: "test",
+        UserPoolId: userPoolId,
+      });
 
-      const clientList = await client
-        .listUserPoolClients({
-          UserPoolId: userPoolId,
-        })
-        .promise();
+      const clientList = await client.listUserPoolClients({
+        UserPoolId: userPoolId,
+      });
 
       expect(clientList).toEqual({
         UserPoolClients: [
